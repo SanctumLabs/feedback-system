@@ -1,0 +1,58 @@
+services:
+  db:
+    container_name: feedback-svc-db
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=feedbackdb
+      - POSTGRES_USER=feedback
+      - POSTGRES_PASSWORD=feedback
+    ports:
+      - 5438:5432
+    networks:
+      - feedback
+    volumes:
+      - feedback-svc-db:/var/lib/postgresql/data
+
+  localstack-azure:
+    container_name: "feedback-svc-localstack-azure"
+    image: localstack/localstack-azure-alpha
+    ports:
+      - "127.0.0.1:4567:4566"
+    volumes:
+      - feedback-svc-localstack-azure:/volume:/var/lib/localstack"
+
+  redis:
+    container_name: feedback-svc-redis
+    image: redis:7.4-2-alpine
+    ports:
+      - "6378:6379"
+    networks:
+      - feedback
+    volumes:
+      - feedback-svc-redis-data:/data
+
+  backend:
+    container_name: feedback-service-backend
+    build:
+      context: .
+    command: uvicorn app.main:app --reload --host 0.0.0.0
+    volumes:
+      - ./src:/app
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+    ports:
+      - 8088:8000
+    networks:
+      - feedback
+
+networks:
+  feedback:
+    name: feedback
+
+volumes:
+  feedback-svc-db:
+  feedback-svc-localstack-azure:
+  feedback-svc-redis-data:

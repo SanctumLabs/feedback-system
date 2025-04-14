@@ -1,0 +1,24 @@
+trigger: none  
+
+pr:
+  branches:
+    include:
+      - develop  # Triggers only when a PR targets develop
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+- template: variables.yml
+
+resources:
+  repositories:
+  - repository: templates
+    type: git
+    name: "NCBA DevOps/pipeline-templates"
+    ref: main
+
+extends:
+  template: python/template-pr-python.yml@templates
+  parameters:
+    goVersion: '${{ variables.pythonVersion }}'

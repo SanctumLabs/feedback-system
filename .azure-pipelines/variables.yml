@@ -1,0 +1,7 @@
+variables:
+  pythonVersion: '3.13'
+  dockerRegistryServiceConnection: 'CB-DEV-ACR'
+  azureSubscription: 'CB-DEV-ARM'
+  imageRepository: 'carduka/ncba-feedback-service'
+  containerRegistry: 'ncbacbdev'
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
