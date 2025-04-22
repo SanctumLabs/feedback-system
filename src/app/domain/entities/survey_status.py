@@ -14,7 +14,6 @@ class SurveyStatus(StrEnum):
     DRAFT = "DRAFT"
     ACTIVE = "ACTIVE"
     ARCHIVED = "ARCHIVED"
-    CUSTOM = "CUSTOM"
     UNKNOWN = "UNKNOWN"
 
     @classmethod
