@@ -1,4 +1,8 @@
-FROM python:3.13-slim as base
+############################################################
+# Step 1: Setup the base image
+############################################################
+
+FROM python:3.13-slim AS base
 
 ENV PYTHONFAULTHANDLER=1 \
     PYTHONHASHSEED=random \
@@ -7,34 +11,41 @@ ENV PYTHONFAULTHANDLER=1 \
 
 WORKDIR /app
 
-FROM base as builder
+############################################################
+# Step 2: Setup the builder image
+############################################################
+FROM base AS builder
 
-ENV POETRY_VERSION=1.8.2 \
-    POETRY_NO_INTERACTION=true \
-    POETRY_VIRTUALENVS_CREATE=false \
-    PIP_DEFAULT_TIMEOUT=100 \
+ENV PIP_DEFAULT_TIMEOUT=100 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1
 
+# hadolint ignore=DL3008
 RUN apt-get update \
+    # hadolint ignore=SC1091
     && apt-get install -y --no-install-recommends build-essential git libpq-dev \
-    && rm -rf /var/lib/apt/lists/* \
-    && pip install "poetry==$POETRY_VERSION"
+    && rm -rf /var/lib/apt/lists/*
 
-COPY poetry.lock pyproject.toml ./
+COPY --from=ghcr.io/astral-sh/uv:0.6.16 /uv /uvx /bin/
+
+ENV PATH="/root/.local/bin/:$PATH"
+
+COPY uv.lock pyproject.toml ./
 
 # hadolint ignore=SC1091
 RUN python -m venv /venv \
     && . /venv/bin/activate \
-    && poetry install \
-        --no-interaction \
-        --no-ansi \
-        --no-root
+    && uv sync --locked \
+    && uv pip install -r pyproject.toml
 
-FROM base as app
+############################################################
+# Step 3: Build the final image
+############################################################
+FROM base AS app
 
 ARG CONTAINER_USER_NAME=feedback-svc
 
+# hadolint ignore=DL3008
 RUN set -x \
     && addgroup --system ${CONTAINER_USER_NAME} || true \
     && adduser --system --disabled-login --ingroup ${CONTAINER_USER_NAME} --home /home/${CONTAINER_USER_NAME} --gecos "${CONTAINER_USER_NAME} user" --shell /bin/false  ${CONTAINER_USER_NAME} \
@@ -44,6 +55,9 @@ RUN set -x \
 
 COPY --from=builder /venv/ /venv/
 ENV PATH="/venv/bin:${PATH}"
+
+# Ensure the user can access the venv binaries
+RUN chmod -R a+rX /venv
 
 COPY src/ ./
 
@@ -56,5 +70,10 @@ ARG GIT_BRANCH
 ENV GIT_COMMIT_SHA=${GIT_COMMIT_SHA} \
     GIT_COMMIT_SHORT_SHA=${GIT_COMMIT_SHORT_SHA} \
     GIT_BRANCH=${GIT_BRANCH}
+
+ENV PORT=8000
+
+# Expose the application port
+EXPOSE $PORT
 
 CMD [ "uvicorn", "app.main:app", "--host", "0.0.0.0" ]

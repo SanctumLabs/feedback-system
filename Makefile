@@ -1,10 +1,7 @@
 BIN_DIR = $(PWD)/bin
 # make arguments that are defaulted
 DOCKER_FILE ?= Dockerfile
-DOCKER_IMAGE_TAG ?= bids-service
-# default arguments for the proto command
-PROTO_OUT_DIR ?= ./api/proto/gen/api/proto
-PROTO_IN_DIR ?= ./api/proto/**/*.proto
+DOCKER_IMAGE_TAG ?= feedback-service
 
 # Define colors
 RED=\033[0;31m
@@ -79,9 +76,10 @@ install-git-hooks:
 install: ## Download dependencies
 	@echo "${GREEN} >>> Installing dependencies ${NC}"
 	uv pip install -r pyproject.toml
+	uv pip install -r pyproject.toml
 	@echo "${GREEN} >>> Done installing dependencies ${NC}"
 
-################################################## Go Commands ########################################################
+################################################## Commands ########################################################
 
 PORT ?= 8000
 
@@ -94,21 +92,32 @@ run: ## Runs the project
 run-reload: ## Runs the application with reload flag set
 	@echo "${GREEN} Running application with reload set on port $(PORT) ${NC}"
 	cd src && uvicorn app.main:app --host 0.0.0.0 --port $(PORT) --reload
+	@echo "${GREEN} Running application on port $(PORT)${NC}"
+	cd src && uvicorn app.main:app --host 0.0.0.0 --port $(PORT)
+
+.PHONY: run-reload
+run-reload: ## Runs the application with reload flag set
+	@echo "${GREEN} Running application with reload set on port $(PORT) ${NC}"
+	cd src && uvicorn app.main:app --host 0.0.0.0 --port $(PORT) --reload
 
 .PHONY: shell
 shell: ## Open a backend shell
+	@echo "${GREEN} >>> Creating a shell environment <<< ${NC}"
 	docker exec -i -t feedback-service bash
 
 .PHONY: shell-psql
 shell-psql: ## Open a psql shell
+	@echo "${GREEN} >>> Creating a shell environment for psql <<< ${NC}"
 	docker exec -i -t feedback-service-db psql -U feedback feedback-service
 
 .PHONY: test
 test: ## Run tests
+	@echo "${GREEN} >>> Running tests ${NC}"
 	pytest -s -o log_cli-=true -o log_cli_level=INFO -o cache_dir=/tmp src/tests/$(test)
 
 .PHONY: test-integration
 test-integration: ## Runs integration tests
+	@echo "${GREEN} Running integration tests ${NC}"
 	PYTHONPATH=. pytest -s -o log_cli-=true -o log_cli_level=INFO -o cache_dir=/tmp src/tests/integration
 
 .PHONY: format
@@ -132,77 +141,81 @@ types: ## Run type checker
 ################################################## Database Commands ########################################################
 .PHONY: migrateHistory
 migrateHistory: ## Checks the migration history
-	@echo "${GREEN} Checking migration history ${NC}"
+	@echo "${GREEN} >>> Checking migration history <<< ${NC}"
 	cd src && alembic history --verbose
-	@echo "${GREEN} Done checking migration history ${NC}"
+	@echo "${GREEN} >>> Done checking migration history <<< ${NC}"
 
 .PHONY: migrateCurrent
 migrateCurrent: ## Checks the current migration status
-	@echo "${GREEN} Checking current migration status ${NC}"
+	@echo "${GREEN} >>> Checking current migration status <<< ${NC}"
 	cd src && alembic current
-	@echo "${GREEN} Done checking current migration status ${NC}"
+	@echo "${GREEN} >>> Done checking current migration status <<< ${NC}"
 
 .PHONY: migrateBase
 migrateBase: ## Stamps the database state
-	@echo "${GREEN} Stamping database state ${NC}"
+	@echo "${GREEN} >>>> Stamping database state <<<< ${NC}"
 	cd src && alembic stamp base
-	@echo "${GREEN} Done stamping database state ${NC}"
+	@echo "${GREEN} >>>> Done stamping database state <<<< ${NC}"
 
 .PHONY: migrateCheck
 migrateCheck: ## Checks the current migration status
-	@echo "${GREEN} Checking current migration status ${NC}"
+	@echo "${GREEN} >>>> Checking current migration status <<<< ${NC}"
 	cd src && alembic check
-	@echo "${GREEN} Done checking current migration status ${NC}"
+	@echo "${GREEN} >>>> Done checking current migration status <<<< ${NC}"
 
 .PHONY: migrateUp
 migrateUp: ## Migrate up
-	@echo "${GREEN} Migrating up ${NC}"
+	@echo "${GREEN} >>>> Migrating up <<<< ${NC}"
 	cd src && alembic upgrade head
-	@echo "${GREEN} Done migrating up ${NC}"
+	@echo "${GREEN} >>>> Done migrating up <<<< ${NC}"
 
 .PHONY: migrateDown
 migrateDownTo: ## Migrate down to a specific revision usage 'make migrateDown version="revision"'
-	@echo "${GREEN} Migrating down to $(version) ${NC}"
+	@echo "${GREEN} >>>> Migrating down to $(version) <<<< ${NC}"
 	cd src && alembic downgrade base $(version)
-	@echo "${GREEN} Done migrating down to revision ${version} ${NC}"
+	@echo "${GREEN} >>>> Done migrating down to revision ${version} <<<< ${NC}"
 
 .PHONY: migrateUpTo
 migrateUpTo: ## Migrate up to a specific revision usage 'make migrateUpTo version="revision"'
-	@echo "${GREEN} Migrating up to revision ${version} ${NC}"
+	@echo "${GREEN} >>>> Migrating up to revision ${version} <<<< ${NC}"
 	cd src && alembic upgrade $(version)
-	@echo "${GREEN} Done migrating up to revision ${version} ${NC}"
+	@echo "${GREEN} >>>> Done migrating up to revision ${version} <<<< ${NC}"
 
 .PHONY: migrateDown
 migrateDown: ## Migrate down to base usage 'make migrateDown' 
-	@echo "${GREEN} Migrating down ${NC}"
+	@echo "${GREEN} >>>> Migrating down <<<< ${NC}"
 	cd src && alembic downgrade base
-	@echo "${GREEN} Done migrating down ${NC}"
+	@echo "${GREEN} >>>> Done migrating down <<<< ${NC}"
 
 .PHONY: migrateRevision
 migrateRevision: ## Generate database migrations, usage 'make migrateRevision ARGS="message"'
-	@echo "${GREEN} Generating database migration with message ${ARGS} ${NC}"
+	@echo "${GREEN} >>>> Generating database migration with message ${ARGS} <<<< ${NC}"
 	cd src && alembic revision -m "$(ARGS)"
-	@echo "${GREEN} Done generating migration revision with message ${ARGS} ${NC}"
+	@echo "${GREEN} >>>> Done generating migration revision with message ${ARGS} <<<< ${NC}"
 
 .PHONY: migrateRevisionAuto
 migrateRevisionAuto: ## Generate database migrations with auto generation, usage 'make migrateRevisionAuto ARGS="message"'
-	@echo "${GREEN} Generating auto database migration with message ${ARGS} ${NC}"
+	@echo "${GREEN} >>>> Generating auto database migration with message ${ARGS} <<<< ${NC}"
 	cd src && alembic revision --autogenerate -m "$(ARGS)"
-	@echo "${GREEN} Done generating auto database migration revision with message ${ARGS} ${NC}"
+	@echo "${GREEN} >>>> Done generating auto database migration revision with message ${ARGS} <<<< ${NC}"
 
 .PHONY: migrateEnsureVersion
 migrateEnsureVersion: ## Create the alembic version table if it doesn't exist already
-	@echo "${GREEN} Checking alembic version table ${NC}"
+	@echo "${GREEN} >>>> Checking alembic version table <<<< ${NC}"
 	cd src && alembic ensure_version
-	@echo "${GREEN} Done checking alembic version table${NC}"
+	@echo "${GREEN} >>>> Done checking alembic version table <<<< ${NC}"
 
 .PHONY: dockerMigrate
 dockerMigrateGenerate: ## Generate database migrations using Docker
+	@echo "${GREEN} >>>> Migrating up <<<< ${NC}"
 	docker exec -i -t feedback-service-backend alembic revision --autogenerate
+	@echo "${GREEN} >>>> Done migrating up <<<< ${NC}"
 
 .PHONY: dockerMigrate
 dockerMigrate: ## Run database migrations
+	@echo "${GREEN} >>>> Migrating up <<<< ${NC}"
 	docker exec -i -t feedback-service-backend alembic upgrade head
+	@echo "${GREEN} >>>> Done migrating up <<<< ${NC}"
 
 .PHONY: seed
 dockerSeed: ## Wipe database and re-create with seed data
@@ -214,29 +227,29 @@ dockerSeed: ## Wipe database and re-create with seed data
 
 .PHONY: createEnvFile
 createEnvFile: ## Create an environment file
-	@echo "${GREEN} Creating env file if it does not exist ${NC}"
-	if [ ! -f .env ]; then cp .env.example .env; fi
-	@echo "${GREEN} Done creating env file ${NC}"
+	@echo "${GREEN} >>>> Creating env file if it does not exist <<<< ${NC}"
+	if [ ! -f .env ]; then cp .env.skel .env; fi
+	@echo "${GREEN} >>>> Done creating env file <<<< ${NC}"
 
 .PHONY: createDockerEnvFile
 createDockerEnvFile: ## Create a docker environment file
-	@echo "${GREEN} Creating docker env file if it does not exist ${NC}"
-	if [ ! -f .env.docker ]; then cp .env.example .env.docker; fi
-	@echo "${GREEN} Done creating docker env file ${NC}"
+	@echo "${GREEN} >>>> Creating docker env file if it does not exist <<<< ${NC}"
+	if [ ! -f .env.docker ]; then cp .env.skel .env.docker; fi
+	@echo "${GREEN} >>>> Done creating docker env file <<<< ${NC}"
 
 buildDockerImage: ## Build Docker image
-	@echo "${GREEN} Building Docker image ${NC}"
+	@echo "${GREEN} >>>> Building Docker image <<<< ${NC}"
 	docker build -f $(DOCKER_FILE) . -t $(DOCKER_IMAGE_TAG)
-	@echo "${GREEN} Done building Docker image ${NC}"
+	@echo "${GREEN} >>>> Done building Docker image <<<< ${NC}"
 
 .PHONY: runDocker
 runDocker: buildDockerImage createDockerEnvFile ## Builds the docker image and runs it
-	@echo "${GREEN} Running Docker container $(DOCKER_IMAGE_TAG) ${NC}"
+	@echo "${GREEN} >>>> Running Docker container $(DOCKER_IMAGE_TAG) <<<< ${NC}"
 	docker run -t $(DOCKER_IMAGE_TAG)
 
 .PHONY: runDockerDev
 runDockerDev: createDockerEnvFile ## Runs the Docker container for the service in dev mode
-	@echo "${GREEN} Running docker container in dev mode ${NC}"
+	@echo "${GREEN} >>>> Running docker container in dev mode <<<< ${NC}"
 	docker compose --profile app-dev up
 
 # Reference: https://trivy.dev/latest/getting-started/
@@ -251,35 +264,35 @@ scanDocker: ## scans a docker image for vulnerabilities, but first it will build
 	else \
 		echo "${GREEN} >>> Scanning Docker $(DOCKER_IMAGE_TAG) image for vulnerabilities <<<< ${NC}"; \
 		docker run -v /var/run/docker.sock:/var/run/docker.sock -v ~/Library/Caches:/root/.cache/ aquasec/trivy image $(DOCKER_IMAGE_TAG); \
-		echo "\n${GREEN}  >>> Done scanning docker image $(DOCKER_IMAGE_TAG) for vulnerabilities ${NC}"; \
+		echo "\n${GREEN}  >>> Done scanning docker image $(DOCKER_IMAGE_TAG) for vulnerabilities  <<<< ${NC}"; \
 	fi
 
 SCAN_PATH ?= ./
 # Reference: https://trivy.dev/latest/getting-started/
 .PHONY: scanForLibVulnerabilities
 scanForLibVulnerabilities: ## scans the file system for library vulnerabilities. Defaults to the whole project, but can be set using SCAN_PATH variable, usage: 'make scanForLibVulnerabilities SCAN_PATH=./', the SCAN_PATH is optional
-	@echo "Scanning for library vulnerabilities in project path $(SCAN_PATH)"
-	docker run -v /var/run/docker.sock:/var/run/docker.sock -v ~/Library/Caches:/root/.cache/ aquasec/trivy fs --pkg-types library $(SCAN_PATH)
-	@echo "Done scanning for library vulnerabilities in project path $(SCAN_PATH)"
+	@echo "${GREEN} >>> Scanning for library vulnerabilities in project path $(SCAN_PATH) <<<< ${NC}"
+	docker run -v /var/run/docker.sock:/var/run/docker.sock -v ~/Library/Caches:/root/.cache/ aquasec/trivy fs $(SCAN_PATH)
+	@echo "${GREEN} >>> Done scanning for library vulnerabilities in project path $(SCAN_PATH) <<<< ${NC}"
 
 # See local hadolint install instructions: https://github.com/hadolint/hadolint
 
 .PHONY: lintDocker
 lintDocker: ## lints the Dockerfile
-	@echo "${GREEN} Running lint checks on Dockerfile ${NC}"
+	@echo "${GREEN} >>>> Running lint checks on Dockerfile  <<<< ${NC}"
 	docker run --rm -i -v hadolint.yaml:/.config/hadolint.yaml hadolint/hadolint < $(DOCKER_FILE)
-	@echo "${GREEN} Done linting Dockerfile ${NC}"
+	@echo "${GREEN} >>>> Done linting Dockerfile <<<< ${NC}"
 
 .PHONY: runDockerContainer
 runDockerContainer: createDockerEnvFile # Run the notification service Docker container
 	@if ! docker image inspect $(DOCKER_IMAGE_TAG) >/dev/null 2>&1; then \
-		echo "${GREEN} Building Docker Image $(DOCKER_IMAGE_TAG)"; \
+		echo "${GREEN} >>>> Building Docker Image $(DOCKER_IMAGE_TAG) <<<< ${NC}"; \
 		docker build -f $(DOCKER_FILE) . -t $(DOCKER_IMAGE_TAG); \
 
-		echo "${GREEN} Done building docker Image $(DOCKER_IMAGE_TAG), running container ${NC}"; \
+		echo "${GREEN} Done building docker Image $(DOCKER_IMAGE_TAG), running container <<<< ${NC}"; \
 		docker run --env-file .env.docker -t $(DOCKER_IMAGE_TAG); \
 	else \
-		echo "${GREEN} Running docker image $(DOCKER_IMAGE_TAG) ${NC}"; \
+		echo "${GREEN} Running docker image $(DOCKER_IMAGE_TAG) <<<< ${NC}"; \
 		docker run --env-file .env.docker -t $(DOCKER_IMAGE_TAG); \
 	fi
 
@@ -297,28 +310,5 @@ slimDockerXray: ## Runs an xray command using slim on the docker image, usage: '
 		echo ">>>${GREEN} Running Xray Docker image '$(DOCKER_IMAGE_TAG)' <<<< ${NC}"; \
 		docker run -it --rm -v /var/run/docker.sock:/var/run/docker.sock dslim/slim xray $(DOCKER_IMAGE_TAG); \
 	fi
-
-################################################## Utility Commands ########################################################
-
-
-################################################## Protobuf Commands ########################################################
-
-.PHONY: bufGenerate
-bufGenerate: ## Generates code from protobuf files 
-	@echo "${GREEN} Generating gRPC API ${NC}"
-	buf generate
-	@echo "${GREEN} Done generating gRPC API ${NC}" 
-
-.PHONY: bufDepUpdate
-bufDepUpdate: ## Update Buf dependencies
-	@echo "${GREEN} Updating Buf dependencies$ ${NC}" 
-	buf dep update
-	@echo ${GREEN} "Done updating Buf dependencies ${NC}" 
-
-.PHONY: generateOpenApiDocs
-generateOpenApiDocs: ## Generate OpenApi Docs
-	@echo "${GREEN} Generating Open API Docs ${NC}"
-	swag init --generalInfo main.go --dir cmd,api/rest/routes/service/v1/bids,api/rest/routes/monitoring/health --output api/openapi-spec
-	@echo "${GREEN} Done Generating Open API Docs ${NC}"
 
 all: install lint lintDocker test
