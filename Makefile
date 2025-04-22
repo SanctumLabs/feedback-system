@@ -75,35 +75,25 @@ install-git-hooks:
 	cp ./githooks/pre-commit.sh .git/hooks/pre-commit
 	cp ./githooks/pre-push.sh .git/hooks/pre-push
 
-################################################## Go Commands ########################################################
-
 .PHONY: install
 install: ## Download dependencies
 	@echo "${GREEN} >>> Installing dependencies ${NC}"
-	go mod download
+	uv pip install -r pyproject.toml
 	@echo "${GREEN} >>> Done installing dependencies ${NC}"
 
-.PHONY: tidy
-tidy: ## remove unused dependencies
-	@echo "${GREEN} >>>> Tidying up dependencies ${NC}"
-	go mod tidy -v
-	@echo "${GREEN} >>>> Done tidying dependencies ${NC}"
+################################################## Go Commands ########################################################
+
+PORT ?= 8000
 
 .PHONY: run
 run: ## Runs the project
-	@echo "${GREEN} Running application ${NC}"
-	cd cmd && CGO_ENABLED=0 go run main.go
+	@echo "${GREEN} Running application on port $(PORT)${NC}"
+	cd src && uvicorn app.main:app --host 0.0.0.0 --port $(PORT)
 
-# Database defaults
-
-DATABASE_MIGRATION_PATH ?= ./internal/infra/database/postgresql/migrations
-DATABASE_USER ?= bids-svc-user
-DATABASE_PASSWORD ?= bids-svc-pass
-DATABASE_NAME ?= bidsdb
-DATABASE_HOST ?= localhost
-DATABASE_PORT ?= 5433
-DATABASE_SCHEMA ?= bid
-MIGRATE_DIRECTION ?= up
+.PHONY: run-reload
+run-reload: ## Runs the application with reload flag set
+	@echo "${GREEN} Running application with reload set on port $(PORT) ${NC}"
+	cd src && uvicorn app.main:app --host 0.0.0.0 --port $(PORT) --reload
 
 .PHONY: shell
 shell: ## Open a backend shell
@@ -113,23 +103,13 @@ shell: ## Open a backend shell
 shell-psql: ## Open a psql shell
 	docker exec -i -t feedback-service-db psql -U feedback feedback-service
 
-.PHONY: migrations
-migrations: ## Generate database migrations
-	docker exec -i -t feedback-service alembic revision --autogenerate
-
-.PHONY: run-migrations
-run-migrations: ## Run database migrations
-	docker exec -i -t feedback-service alembic upgrade head
-
-.PHONY: seed
-seed: ## Wipe database and re-create with seed data
-	docker exec -i -t feedback-service python -m app.commands.wipe_db
-	docker exec -i -t feedback-service alembic upgrade head
-	docker exec -i -t feedback-service python -m app.commands.seed
-
 .PHONY: test
 test: ## Run tests
-	poetry run pytest -s -o log_cli-=true -o log_cli_level=INFO -o cache_dir=/tmp src/tests/$(test)
+	pytest -s -o log_cli-=true -o log_cli_level=INFO -o cache_dir=/tmp src/tests/$(test)
+
+.PHONY: test-integration
+test-integration: ## Runs integration tests
+	PYTHONPATH=. pytest -s -o log_cli-=true -o log_cli_level=INFO -o cache_dir=/tmp src/tests/integration
 
 .PHONY: format
 format: black ## Run auto-formatter
@@ -147,12 +127,88 @@ flake8: ## Lint against flake8
 
 .PHONY: types
 types: ## Run type checker
-	uv install
 	uv run mypy src/app/ src/tests/
 
-.PHONY: black
-black: ## Run black auto-formatter
-	uv run black src/app/ src/tests/
+################################################## Database Commands ########################################################
+.PHONY: migrateHistory
+migrateHistory: ## Checks the migration history
+	@echo "${GREEN} Checking migration history ${NC}"
+	cd src && alembic history --verbose
+	@echo "${GREEN} Done checking migration history ${NC}"
+
+.PHONY: migrateCurrent
+migrateCurrent: ## Checks the current migration status
+	@echo "${GREEN} Checking current migration status ${NC}"
+	cd src && alembic current
+	@echo "${GREEN} Done checking current migration status ${NC}"
+
+.PHONY: migrateBase
+migrateBase: ## Stamps the database state
+	@echo "${GREEN} Stamping database state ${NC}"
+	cd src && alembic stamp base
+	@echo "${GREEN} Done stamping database state ${NC}"
+
+.PHONY: migrateCheck
+migrateCheck: ## Checks the current migration status
+	@echo "${GREEN} Checking current migration status ${NC}"
+	cd src && alembic check
+	@echo "${GREEN} Done checking current migration status ${NC}"
+
+.PHONY: migrateUp
+migrateUp: ## Migrate up
+	@echo "${GREEN} Migrating up ${NC}"
+	cd src && alembic upgrade head
+	@echo "${GREEN} Done migrating up ${NC}"
+
+.PHONY: migrateDown
+migrateDownTo: ## Migrate down to a specific revision usage 'make migrateDown version="revision"'
+	@echo "${GREEN} Migrating down to $(version) ${NC}"
+	cd src && alembic downgrade base $(version)
+	@echo "${GREEN} Done migrating down to revision ${version} ${NC}"
+
+.PHONY: migrateUpTo
+migrateUpTo: ## Migrate up to a specific revision usage 'make migrateUpTo version="revision"'
+	@echo "${GREEN} Migrating up to revision ${version} ${NC}"
+	cd src && alembic upgrade $(version)
+	@echo "${GREEN} Done migrating up to revision ${version} ${NC}"
+
+.PHONY: migrateDown
+migrateDown: ## Migrate down to base usage 'make migrateDown' 
+	@echo "${GREEN} Migrating down ${NC}"
+	cd src && alembic downgrade base
+	@echo "${GREEN} Done migrating down ${NC}"
+
+.PHONY: migrateRevision
+migrateRevision: ## Generate database migrations, usage 'make migrateRevision ARGS="message"'
+	@echo "${GREEN} Generating database migration with message ${ARGS} ${NC}"
+	cd src && alembic revision -m "$(ARGS)"
+	@echo "${GREEN} Done generating migration revision with message ${ARGS} ${NC}"
+
+.PHONY: migrateRevisionAuto
+migrateRevisionAuto: ## Generate database migrations with auto generation, usage 'make migrateRevisionAuto ARGS="message"'
+	@echo "${GREEN} Generating auto database migration with message ${ARGS} ${NC}"
+	cd src && alembic revision --autogenerate -m "$(ARGS)"
+	@echo "${GREEN} Done generating auto database migration revision with message ${ARGS} ${NC}"
+
+.PHONY: migrateEnsureVersion
+migrateEnsureVersion: ## Create the alembic version table if it doesn't exist already
+	@echo "${GREEN} Checking alembic version table ${NC}"
+	cd src && alembic ensure_version
+	@echo "${GREEN} Done checking alembic version table${NC}"
+
+.PHONY: dockerMigrate
+dockerMigrateGenerate: ## Generate database migrations using Docker
+	docker exec -i -t feedback-service-backend alembic revision --autogenerate
+
+.PHONY: dockerMigrate
+dockerMigrate: ## Run database migrations
+	docker exec -i -t feedback-service-backend alembic upgrade head
+
+.PHONY: seed
+dockerSeed: ## Wipe database and re-create with seed data
+	docker exec -i -t feedback-service-backend python -m app.commands.wipe_db
+	docker exec -i -t feedback-service-backend alembic upgrade head
+	docker exec -i -t feedback-service-backend python -m app.commands.seed
 
 ################################################## Docker Commands ########################################################
 

@@ -1,0 +1,86 @@
+"""
+This module houses your application settings.
+
+You should specify development safe values in this file. If you need to override any values in your local dev
+environment, you can do so in a `.env` file in the root dir of the project.
+
+Your production settings should be configured in your `chart/env/prod/values.yaml` file.
+"""
+
+from functools import lru_cache
+from typing import Annotated, Optional
+
+from fastapi import Depends
+from pydantic_settings import BaseSettings
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+# pylint: disable=too-few-public-methods
+class DatabaseSettings(BaseSettings):
+    """
+    Database Settings
+    """
+
+    db_host: Optional[str] = "localhost"
+    db_port: Optional[str] = "5432"
+    db_user: Optional[str] = "feedback"
+    db_password: Optional[str] = "password"
+    db_name: Optional[str] = "carduka_customer_engagement_database"
+    db_schema: Optional[str] = "feedback"
+
+    db_engine: Optional[str] = "postgresql"
+    db_driver: Optional[str] = "psycopg"
+
+    db_logging_enabled: Optional[bool] = False
+    db_log_level: Optional[str] = "INFO"
+    db_autocommit: Optional[bool] = False
+    db_autoflush: Optional[bool] = False
+
+    @property
+    def database_url(self) -> str:
+        return f"{self.db_engine}+{self.db_driver}://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}"
+
+
+class Settings(BaseSettings):
+    """
+    Application settings
+
+    You can overwrite any of these settings by having an environment
+    variable with the upper-cased version of the name
+    """
+
+    service_name: str = "feedback-service"
+    version: str = "0.1.0"
+    description: str = (
+        "The feedback service handles feedback from users on the the platform"
+    )
+    environment: str = "local"
+    docs_enabled: bool = False
+
+    database: DatabaseSettings = DatabaseSettings()
+
+    log_level_threshold: str = "INFO"
+    log_format: str = "json"  # "json", "verbose"
+
+    rate_limiting_enabled: bool = True
+
+    cache_enabled: bool = True
+    cache_backend: str = "redis"  # "redis", "in_memory"
+
+    redis_url: str = "redis://feedback-svc-redis:6379"
+
+
+@lru_cache
+def get_db_settings() -> DatabaseSettings:
+    return DatabaseSettings()
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+SettingsDep = Annotated[Settings, Depends(get_settings)]
+DatabaseSettingsDep = Annotated[DatabaseSettings, Depends(get_db_settings)]
