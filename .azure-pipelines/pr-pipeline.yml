@@ -21,4 +21,4 @@ resources:
 extends:
   template: python/template-pr-python.yml@templates
   parameters:
-    goVersion: '${{ variables.pythonVersion }}'
+    pythonVersion: '${{ variables.pythonVersion }}'
