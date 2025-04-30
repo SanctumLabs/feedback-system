@@ -5,7 +5,6 @@ from pydantic import ConfigDict
 from app.shared import RequiredStr
 from app.api.common.request_dtos import BaseRequest
 
-
 class CreateNpsSurveyResponseRequest(BaseRequest):
     title: RequiredStr
     survey_id: RequiredStr
