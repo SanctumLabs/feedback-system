@@ -9,13 +9,13 @@ variables:
   - template: variables.yml
 
 parameters:
-  - name: devBuild
-    displayName: Build Image for DEV Environment
+  - name: uatBuild
+    displayName: Build Image for UAT Environment
     default: true
     type: boolean
 
-  - name: devImageTag
-    displayName: DEV Image Tag
+  - name: uatImageTag
+    displayName: UAT Image Tag
     default: none
     type: string
 
