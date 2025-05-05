@@ -30,7 +30,7 @@ extends:
   template: python/template-cd-python.yml@templates
   parameters:
     imageRepository: "${{variables.imageRepository}}"
-    devBuild: "${{parameters.devBuild}}"
-    devImageTag: "${{parameters.devImageTag}}"
+    uatBuild: "${{parameters.uatBuild}}"
+    uatImageTag: "${{parameters.uatImageTag}}"
     acrsc: "ncbadevtestacrsc-CARDUKA"
     dockerfilePath: "${{variables.dockerfilePath}}"
