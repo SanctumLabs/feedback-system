@@ -45,7 +45,7 @@ def map_response_model_to_entity(model: Response) -> ResponseEntity:
         survey_id=survey_id,
         user_id=user_id,
         score=Score(score),
-        comment=Comment(feedback),
+        comment=Comment(feedback) if feedback else None,
         created_at=created_at,
         updated_at=updated_at,
         deleted_at=deleted_at,
@@ -65,7 +65,7 @@ def map_response_entity_to_model(entity: ResponseEntity) -> Response:
         survey_id=entity.survey_id,
         user_id=entity.user_id,
         score=entity.score.value,
-        comment=entity.comment.value if entity.comment else None,
+        feedback=entity.comment.value if entity.comment else None,
     )
 
 
@@ -157,7 +157,7 @@ def map_question_entity_to_model(entity: QuestionEntity) -> Question:
         order=entity.order,
         options=[
             map_question_option_entity_to_model(option) for option in entity.options
-        ]
+        ],
     )
 
 
@@ -213,5 +213,5 @@ def map_survey_entity_to_model(entity: SurveyEntity) -> Survey:
         status=entity.status.value,
         questions=[
             map_question_entity_to_model(question) for question in entity.questions
-        ]
+        ],
     )

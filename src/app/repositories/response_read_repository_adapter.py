@@ -16,3 +16,9 @@ class ResponseReadRepositoryAdapter(ResponseReadRepositoryPort):
 
     def get_all(self):
         raise NotImplementedError
+
+
+def response_read_repository_dep(
+    db_client: DatabaseClientDep,
+) -> ResponseReadRepositoryPort:
+    return ResponseReadRepositoryAdapter(db_client)

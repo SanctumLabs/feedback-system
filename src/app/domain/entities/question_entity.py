@@ -5,8 +5,8 @@ Question Entity that represents a question
 from typing import Dict, List, Optional
 from pydantic import BaseModel
 from app.core.entities import Entity, UniqueId
-from .question_type import QuestionType
-from .question_option import QuestionOptionEntity
+from app.domain.entities.question_type import QuestionType
+from app.domain.entities.question_option import QuestionOptionEntity
 
 
 class QuestionEntity(BaseModel, Entity):
@@ -29,7 +29,9 @@ class QuestionEntity(BaseModel, Entity):
     options: List[QuestionOptionEntity] = []
 
     @staticmethod
-    def from_dict(data: Dict[str, str], survey_identifier: Optional[str] = None) -> "QuestionEntity":
+    def from_dict(
+        data: Dict[str, str], survey_identifier: Optional[str] = None
+    ) -> "QuestionEntity":
         uniqueId = Entity.next_id()
 
         # if no identifier has been provided, we generate a new one to use
@@ -40,18 +42,26 @@ class QuestionEntity(BaseModel, Entity):
         question_type = data.get("question_type", None)
         required = data.get("required", None)
         options: List[Dict[str, str]] = data.get("options", [])
-        
+
         if not survey_id:
-            raise ValueError("Survey ID is required when creating a new question entity")
+            raise ValueError(
+                "Survey ID is required when creating a new question entity"
+            )
 
         if not text:
-            raise ValueError("Question text is required when creating a new question entity")
+            raise ValueError(
+                "Question text is required when creating a new question entity"
+            )
 
         if not order:
-            raise ValueError("Question order is required when creating a new question entity")
+            raise ValueError(
+                "Question order is required when creating a new question entity"
+            )
 
         if not question_type:
-            raise ValueError("Question type is required when creating a new question entity")
+            raise ValueError(
+                "Question type is required when creating a new question entity"
+            )
 
         return QuestionEntity(
             id=uniqueId,
@@ -59,7 +69,9 @@ class QuestionEntity(BaseModel, Entity):
             text=text,
             order=order,
             question_type=QuestionType(question_type),
-            options=[QuestionOptionEntity.from_dict(option, identifier) for option in options],
+            options=[
+                QuestionOptionEntity.from_dict(option, identifier) for option in options
+            ],
             required=required,
         )
 

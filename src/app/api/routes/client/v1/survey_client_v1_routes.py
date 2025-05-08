@@ -37,7 +37,7 @@ async def create_nps_response_to_survey(
     ),
 ) -> ApiResponse[Response]:
     try:
-        logger.info(f"Creating response to survey")
+        logger.info("Creating response to survey")
         survey_response = ResponseEntity.from_dict(payload.model_dump())
         created_response = await survey_response_service.add(survey_response)
         response = map_response_entity_to_response(created_response)
@@ -59,7 +59,7 @@ async def get_all_surveys(
     survey_service: SurveyServicePort = Depends(survey_service_dep),
 ) -> ApiResponse[ListSurveyClientResponse]:
     try:
-        logger.info(f"Retrieving surveys")
+        logger.info("Retrieving surveys")
         surveys = await survey_service.get_all()
         response = list(map(map_survey_entity_to_response, surveys))
         return ApiResponse(data=ListSurveyClientResponse(surveys=response))

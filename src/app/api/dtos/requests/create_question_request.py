@@ -24,13 +24,13 @@ class CreateQuestionRequest(BaseRequest):
                 "question_type": QuestionType.MULTIPLE_CHOICE,
                 "options": [
                     {
-                        "text": "New Option", 
+                        "text": "New Option",
                         "value": 1,
                     },
                     {
-                        "text": "New Option 2", 
+                        "text": "New Option 2",
                         "value": 2,
-                    }
+                    },
                 ],
             }
         },

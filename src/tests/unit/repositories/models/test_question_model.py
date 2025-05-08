@@ -4,7 +4,7 @@ from faker import Faker
 from app.core.entities import UniqueId
 from app.domain.entities import SurveyStatus, SurveyType, QuestionType
 from app.repositories.models import Question, Survey
-from . import BaseModelTestCases
+from tests.unit.repositories.models import BaseModelTestCases
 
 fake = Faker()
 

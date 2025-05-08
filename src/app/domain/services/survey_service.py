@@ -59,7 +59,7 @@ class SurveyService(SurveyServicePort):
 
     async def get_all(self) -> Sequence[SurveyEntity]:
         try:
-            logger.info(f"Retrieving surveys")
+            logger.info("Retrieving surveys")
             return await self.getAllSurveyUseCase.execute()
         except Exception as e:
             logger.error(f"Failed to retrieve surveys with error {e}", e)

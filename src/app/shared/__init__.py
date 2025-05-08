@@ -1,3 +1,3 @@
-from .types import RequiredStr
+from app.shared.types import RequiredStr
 
 __all__ = ["RequiredStr"]

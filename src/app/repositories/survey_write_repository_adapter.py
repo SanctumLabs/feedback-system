@@ -29,7 +29,7 @@ class SurveyWriteRepositoryAdapter(SurveyWriteRepositoryPort):
         self, entity: SurveyEntity, callback: Optional[Callback] = None
     ) -> SurveyEntity:
         if callback:
-            logger.info(f"Setting up callback for creating new survey")
+            logger.info("Setting up callback for creating new survey")
             on_commit(self.session, callback)
 
         try:
@@ -45,21 +45,27 @@ class SurveyWriteRepositoryAdapter(SurveyWriteRepositoryPort):
             raise exc
 
     async def remove(self, identifier: str, callback: Optional[Callback] = None):
+        """
+        Deletes a survey with a given ID from the repository.
+        Args:
+            identifier: The ID of the survey to delete.
+            callback: Optional callback to be invoked after the deletion is committed.
+        Raises:
+            SurveyNotFoundError: If the survey with the given identifier is not found.
+        """
         if callback:
-            logger.info(f"Setting up callback for deleting a survey")
+            logger.info("Setting up callback for deleting a survey")
             on_commit(self.session, callback)
         try:
             logger.info(f"Deleting survey {identifier}")
             with self.session as session:
                 survey_model = (
-                    session.query(Survey)
-                    .filter_by(identifier=identifier)
-                    .first()
+                    session.query(Survey).filter_by(identifier=identifier).first()
                 )
                 if not survey_model:
                     raise SurveyNotFoundError(identifier)
                 session.delete(survey_model)
-                session.commit()                
+                session.commit()
         except Exception as exc:
             logger.error(f"Failed to delete survey {identifier} with exception {exc}")
             raise exc
@@ -68,7 +74,7 @@ class SurveyWriteRepositoryAdapter(SurveyWriteRepositoryPort):
         self, request: UpdateSurveyRequest, callback: Optional[Callback] = None
     ) -> SurveyEntity:
         if callback:
-            logger.info(f"Setting up callback for updating a survey")
+            logger.info("Setting up callback for updating a survey")
             on_commit(self.session, callback)
         try:
             with self.session as session:

@@ -1,6 +1,6 @@
 from typing import Any, Optional
 from abc import abstractmethod
-from .mixins import BusinessRuleValidationMixin
+from app.core.mixins import BusinessRuleValidationMixin
 
 
 class UseCase(BusinessRuleValidationMixin):

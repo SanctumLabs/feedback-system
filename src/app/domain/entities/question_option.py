@@ -23,12 +23,14 @@ class QuestionOptionEntity(BaseModel, Entity):
     value: int
 
     @staticmethod
-    def from_dict(data: Dict[str, str], question_identifier: Optional[str] = None) -> "QuestionOptionEntity":        
+    def from_dict(
+        data: Dict[str, str], question_identifier: Optional[str] = None
+    ) -> "QuestionOptionEntity":
         identifier = data.get("identifier", None)
         question_id = data.get("question_id", question_identifier)
         text = data.get("text", None)
         value = data.get("value", None)
-        
+
         # if there is no identifier, we generate a new one
         if not identifier:
             uniqueId = Entity.next_id()
@@ -37,13 +39,19 @@ class QuestionOptionEntity(BaseModel, Entity):
             uniqueId = UniqueId(identifier)
 
         if not question_id:
-            raise ValueError("Question ID is required when creating a new question option entity ")
+            raise ValueError(
+                "Question ID is required when creating a new question option entity "
+            )
 
         if not text:
-            raise ValueError("Question text is required when creating a new question option entity")
+            raise ValueError(
+                "Question text is required when creating a new question option entity"
+            )
 
         if not value:
-            raise ValueError("Question value is required when creating a new question option entity")
+            raise ValueError(
+                "Question value is required when creating a new question option entity"
+            )
 
         return QuestionOptionEntity(
             id=uniqueId,

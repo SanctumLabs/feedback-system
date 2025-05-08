@@ -83,8 +83,8 @@ def create_app() -> FastAPI:
                 if "422" in responses:
                     del responses["422"]
 
-        components = openapi_schema.get("components", {})
-        schemas = components.get("schemas", {})
+        # components = openapi_schema.get("components", {})
+        # schemas = components.get("schemas", {})
 
         app.openapi_schema = openapi_schema
 

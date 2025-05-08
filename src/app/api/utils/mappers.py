@@ -66,7 +66,7 @@ def map_response_entity_to_response(response: ResponseEntity) -> Response:
         user_id=response.user_id,
         survey_id=response.survey_id,
         score=response.score.value,
-        comment=response.comment.value,
+        comment=response.comment.value if response.comment else None,
         created_at=response.created_at,
         updated_at=response.updated_at,
         deleted_at=response.deleted_at,

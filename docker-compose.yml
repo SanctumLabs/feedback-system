@@ -4,8 +4,8 @@ services:
     image: postgres:17-alpine
     environment:
       - POSTGRES_DB=carduka_customer_engagement_database
-      - POSTGRES_USER=feedback
-      - POSTGRES_PASSWORD=password
+      - POSTGRES_USER=carduka-user
+      - POSTGRES_PASSWORD=carduka-user
     ports:
       - 5438:5432
     networks:

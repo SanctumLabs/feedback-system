@@ -32,11 +32,13 @@ ENV PATH="/root/.local/bin/:$PATH"
 
 COPY uv.lock pyproject.toml ./
 
+# NOTE the below also installs alembic to be able to run migrations
 # hadolint ignore=SC1091
 RUN python -m venv /venv \
     && . /venv/bin/activate \
     && uv sync --locked \
-    && uv pip install -r pyproject.toml
+    && uv pip install -r pyproject.toml \
+    && uv pip install alembic 
 
 ############################################################
 # Step 3: Build the final image

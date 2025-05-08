@@ -42,7 +42,7 @@ class Question(Base):
     survey_id: Mapped[String] = mapped_column(ForeignKey("feedback.surveys.identifier"))
     text = Column(String, name="text", nullable=False)
     question_type = Column(
-        Enum(QuestionType),
+        Enum(QuestionType, name="question_type", schema="feedback"),
         name="type",
     )
     order = Column(Integer, name="order", nullable=False)

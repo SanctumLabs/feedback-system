@@ -12,7 +12,6 @@ from app.repositories.models.base import Base
 
 if TYPE_CHECKING:
     from app.repositories.models.question_model import Question
-    from app.repositories.models.question_option_model import QuestionOption
 
 
 class QuestionOption(Base):

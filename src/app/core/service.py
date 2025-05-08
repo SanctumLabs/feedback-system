@@ -4,7 +4,8 @@ Contains Generic business service that is used to handle business operations. Th
 
 from typing import Iterator, Any
 from abc import ABCMeta, abstractmethod
-from .entities.entity import Entity
+from app.core.entities.entity import Entity
+
 
 class Service(metaclass=ABCMeta):
     """A generic service that handles business logic"""
@@ -28,7 +29,6 @@ class Service(metaclass=ABCMeta):
             Collection of Entity records
         """
         raise NotImplementedError()
-
 
     @abstractmethod
     def add(self, entity: Entity) -> Entity:

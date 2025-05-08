@@ -1,7 +1,7 @@
 """initial schema
 
 Revision ID: a1361dd915d8
-Revises: 
+Revises: 1aef3182264e
 Create Date: 2025-04-18 06:18:14.642882
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = 'a1361dd915d8'
-down_revision: Union[str, None] = None
+down_revision: Union[str, None] = '1aef3182264e'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -25,8 +25,8 @@ def upgrade() -> None:
     sa.Column('identifier', sa.String(), nullable=False),
     sa.Column('user_id', sa.String(), nullable=False),
     sa.Column('title', sa.String(), nullable=False),
-    sa.Column('status', sa.Enum('DRAFT', 'ACTIVE', 'ARCHIVED', 'CUSTOM', 'UNKNOWN', name='surveystatus'), nullable=True),
-    sa.Column('survey_type', sa.Enum('NPS', 'CSAT', 'CES', 'CUSTOM', 'UNKNOWN', name='surveytype'), nullable=True),
+    sa.Column('status', sa.Enum('DRAFT', 'ACTIVE', 'ARCHIVED', 'CUSTOM', 'UNKNOWN', name='survey_status', schema='feedback'), nullable=True),
+    sa.Column('survey_type', sa.Enum('NPS', 'CSAT', 'CES', 'CUSTOM', 'UNKNOWN', name='survey_type', schema='feedback'), nullable=True),
     sa.Column('updated_by', sa.String(), nullable=True),
     sa.Column('uuid', sa.UUID(), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
@@ -42,7 +42,7 @@ def upgrade() -> None:
     op.create_table('questions',
     sa.Column('survey_id', sa.String(), nullable=False),
     sa.Column('text', sa.String(), nullable=False),
-    sa.Column('type', sa.Enum('RATING', 'MULTIPLE_CHOICE', 'OPEN_TEXT_', 'UNKNOWN', name='questiontype'), nullable=True),
+    sa.Column('type', sa.Enum('RATING', 'MULTIPLE_CHOICE', 'OPEN_TEXT', 'UNKNOWN', name='question_type', schema='feedback'), nullable=True),
     sa.Column('order', sa.Integer(), nullable=False),
     sa.Column('is_required', sa.Boolean(), nullable=True),
     sa.Column('identifier', sa.String(), nullable=False),

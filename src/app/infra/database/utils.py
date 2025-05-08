@@ -1,8 +1,8 @@
 from typing import Annotated, Generator, Optional, Any
 from fastapi import Depends
-from sqlalchemy import create_engine, Engine, event
+from sqlalchemy import create_engine, Engine
 from sanctumlabs_dbkit.sql import SessionLocal, Session
-from app.settings import DatabaseSettingsDep, get_db_settings
+from app.settings import DatabaseSettingsDep
 
 _engine: Optional[Engine] = None
 

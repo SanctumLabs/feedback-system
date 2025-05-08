@@ -2,7 +2,7 @@
 Survey status contains the status of the survey
 """
 
-from enum import Enum, StrEnum
+from enum import StrEnum
 import inflection
 
 

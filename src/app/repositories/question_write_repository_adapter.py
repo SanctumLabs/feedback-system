@@ -22,8 +22,8 @@ class QuestionWriteRepositoryAdapter(QuestionWriteRepositoryPort):
             with self.session() as session:
                 question = map_question_entity_to_model(entity)
                 session.add(question)
-                session.commit()
                 session.refresh(question)
+                session.commit()
                 return map_question_model_to_entity(question)
         except Exception as exc:
             logger.error(f"Failed to persist sms {entity}. {exc}")
@@ -34,3 +34,12 @@ class QuestionWriteRepositoryAdapter(QuestionWriteRepositoryPort):
 
     def update(self, entity):
         raise NotImplementedError
+
+
+QuestionWriteRepositoryAdapter
+
+
+def question_write_repository_dep(
+    db_client: DatabaseClientDep,
+) -> QuestionWriteRepositoryPort:
+    return QuestionWriteRepositoryAdapter(db_client)

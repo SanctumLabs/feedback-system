@@ -5,8 +5,8 @@ SMS Entity that represents an SMS in the system.
 from typing import Dict, Optional
 from pydantic import BaseModel
 from app.core.entities import Entity, UniqueId
-from .score_value import Score
-from .comment_value import Comment
+from app.domain.entities.score_value import Score
+from app.domain.entities.comment_value import Comment
 
 
 class ResponseEntity(BaseModel, Entity):
@@ -27,23 +27,27 @@ class ResponseEntity(BaseModel, Entity):
     comment: Optional[Comment] = None
 
     @staticmethod
-    def from_dict(data: Dict[str, str], survey_identifier: Optional[str] = None) -> "ResponseEntity":
-        respondent_id = data.get("respondent_id", None)
+    def from_dict(
+        data: Dict[str, str], survey_identifier: Optional[str] = None
+    ) -> "ResponseEntity":
+        user_id = data.get("user_id", None)
         survey_id = data.get("survey_id", survey_identifier)
         score = data.get("score", None)
         comment = data.get("comment", None)
 
-        if not respondent_id:
-            raise ValueError("Respondent ID is required when creating a new response entity.")
+        if not user_id:
+            raise ValueError("User ID is required when creating a new response entity.")
 
         if not survey_id:
-            raise ValueError("Survey ID is required when creating a new response entity.")
+            raise ValueError(
+                "Survey ID is required when creating a new response entity."
+            )
 
         if not score:
             raise ValueError("Score is required when creating a new response entity.")
 
         return ResponseEntity(
-            user_id=respondent_id,
+            user_id=user_id,
             survey_id=survey_id,
             score=Score(score),
             comment=Comment(comment) if comment else None,
@@ -52,7 +56,7 @@ class ResponseEntity(BaseModel, Entity):
     def to_dict(self) -> Dict[str, str]:
         return dict(
             id=self.id.value,
-            respondent_id=self.user_id,
+            user_id=self.user_id,
             survey_id=self.survey_id,
             score=self.score.value,
             comment=self.comment.value if self.comment else None,

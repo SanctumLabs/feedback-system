@@ -34,7 +34,7 @@ class CreateSurveyRequest(BaseRequest):
                         "question_type": "RATING",
                         "order": 2,
                         "options": [{"text": "New Option 2", "value": 2}],
-                    }
+                    },
                 ],
             }
         },

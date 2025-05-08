@@ -6,8 +6,8 @@ from sanctumlabs_dbkit.sql.models import Base
 from sanctumlabs_dbkit.sql.session import Session
 from testcontainers.postgres import PostgresContainer
 from app.infra.database.utils import make_engine
-from .constants import TEST_DATABASE_VERSION
-from .utils import get_container_host_ip_wrapper
+from tests.fixtures.constants import TEST_DATABASE_VERSION
+from tests.fixtures.utils import get_container_host_ip_wrapper
 
 
 @pytest.fixture(scope="session")

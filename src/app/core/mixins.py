@@ -1,5 +1,5 @@
-from .exceptions import BusinessRuleValidationException
-from .rules import BusinessRule
+from app.core.exceptions import BusinessRuleValidationException
+from app.core.rules import BusinessRule
 
 
 class BusinessRuleValidationMixin:

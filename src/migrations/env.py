@@ -24,13 +24,15 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-from app.repositories.models.base import Base
+# from app.repositories.models.base import Base
+from sanctumlabs_dbkit.sql.models import BaseModel as Base
 
 target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")
+config.set_main_option("alembic_version", target_schema)
 # ... etc.
 
 
@@ -58,7 +60,7 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         include_schemas=True,        
-        version_table_schema=target_schema        
+        version_table_schema=target_schema
     )
 
     with context.begin_transaction():
@@ -85,12 +87,15 @@ def run_migrations_online() -> None:
     with connectable.connect() as connection:
         # FIXME: this is a workaround for alembic to use the correct schema, but seems to not work correctly, investigation on this needs to be done
         # connection.execute(text(f"SET search_path TO {target_schema}"))
+        connection.execute(text(f"CREATE SCHEMA IF NOT EXISTS {target_schema}"))
+        connection.commit()
 
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
             compare_type=False,
             include_schemas=True,
+            version_table_schema=target_schema,
         )
 
         with context.begin_transaction():

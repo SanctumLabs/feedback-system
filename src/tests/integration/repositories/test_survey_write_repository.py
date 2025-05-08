@@ -7,9 +7,11 @@ from app.core.entities import UniqueId
 from app.domain.entities import SurveyEntity, SurveyStatus, SurveyType
 from app.repositories.models import Survey as SurveyModel
 
-from app.repositories import SurveyWriteRepositoryAdapter
+from app.repositories.survey_write_repository_adapter import (
+    SurveyWriteRepositoryAdapter,
+)
 
-from .. import BaseIntegrationTestCases
+from tests.integration import BaseIntegrationTestCases
 
 fake = Faker()
 

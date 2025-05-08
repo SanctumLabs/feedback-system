@@ -34,7 +34,9 @@ class SurveyResponseService(SurveyResponseServicePort):
             raise e
 
     async def get_by_id(self, identifier: str) -> SurveyEntity:
-        raise NotImplementedError("get_by_id is not implemented in SurveyResponseService")
+        raise NotImplementedError(
+            "get_by_id is not implemented in SurveyResponseService"
+        )
 
     async def get_all(self) -> Sequence[SurveyEntity]:
         raise NotImplementedError("get_all is not implemented in SurveyResponseService")
@@ -46,7 +48,9 @@ class SurveyResponseService(SurveyResponseServicePort):
         raise NotImplementedError("remove is not implemented in SurveyResponseService")
 
 
-SurveyResponseServiceDep = Annotated[SurveyResponseService, Depends(SurveyResponseService)]
+SurveyResponseServiceDep = Annotated[
+    SurveyResponseService, Depends(SurveyResponseService)
+]
 
 
 def survey_response_service_dep(

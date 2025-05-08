@@ -4,10 +4,11 @@ Contains Generic Repository that is used to handle CRUD operations against a dat
 
 from typing import Iterator, Optional, Callable, Any
 from abc import ABCMeta, abstractmethod
-from .entities.unique_id import UniqueId
-from .entities.entity import Entity
+from app.core.entities.unique_id import UniqueId
+from app.core.entities.entity import Entity
 
 Callback = Callable[[Any], None]
+
 
 class ReadRepository(metaclass=ABCMeta):
     """A generic read repository"""
@@ -31,6 +32,7 @@ class ReadRepository(metaclass=ABCMeta):
             Collection of Entity records
         """
         raise NotImplementedError()
+
 
 class WriteRepository(metaclass=ABCMeta):
     """A generic write repository"""

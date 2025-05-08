@@ -1,5 +1,5 @@
-from .db_client import DatabaseClient, DatabaseClientDep
-from .utils import DBEngineDep, make_engine, DBSessionDep
+from app.infra.database.db_client import DatabaseClient, DatabaseClientDep
+from app.infra.database.utils import DBEngineDep, make_engine, DBSessionDep
 
 __all__ = [
     "DatabaseClient",

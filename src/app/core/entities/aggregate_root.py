@@ -1,6 +1,6 @@
 from dataclasses import dataclass
-from .entity import Entity
-from ..mixins import BusinessRuleValidationMixin
+from app.core.entities.entity import Entity
+from app.core.mixins import BusinessRuleValidationMixin
 
 
 @dataclass(frozen=True)

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import List, Optional
-from datetime import date, datetime
+
 
 from pydantic import ConfigDict
 
@@ -16,6 +16,7 @@ class SurveyClientResponse(BaseResponse):
     Args:
         BaseResponse (_type_): _description_
     """
+
     id: str
     title: str
     survey_type: SurveyType
@@ -39,7 +40,7 @@ class SurveyClientResponse(BaseResponse):
                         "question_type": "RATING",
                         "options": [{"text": "New Option", "value": 1}],
                     }
-                ]
+                ],
             }
         },
     )

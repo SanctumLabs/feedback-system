@@ -15,9 +15,7 @@ from app.domain.usecases.surveys.exceptions import GetSurveyByIdException
 class GetSurveyByIdUseCase(UseCase):
     def __init__(
         self,
-        surveyReadRepo: SurveyReadRepositoryPort = Depends(
-            survey_read_repository_dep
-        ),
+        surveyReadRepo: SurveyReadRepositoryPort = Depends(survey_read_repository_dep),
     ):
         self.surveyReadRepo = surveyReadRepo
 
@@ -28,9 +26,10 @@ class GetSurveyByIdUseCase(UseCase):
             SurveyEntity
         """
         try:
+
             def on_commit(db_session):
                 logger.info(f"{__name__}> Callback invoked on commit")
-                
+
             logger.info(f"{__name__}> retrieving survey {uuid}")
             survey = await self.surveyReadRepo.get_by_id(uuid, on_commit)
             return survey

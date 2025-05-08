@@ -2,7 +2,7 @@
 Survey Type contains the type of the survey
 """
 
-from enum import Enum, StrEnum
+from enum import StrEnum
 import inflection
 
 
