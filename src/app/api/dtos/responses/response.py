@@ -7,7 +7,7 @@ from app.api.common.response_dtos import BaseResponse
 
 class Response(BaseResponse):
     id: str
-    user_id: str
+    user_id: Optional[str] = None
     survey_id: str
     score: int
     comment: Optional[str] = None

@@ -8,7 +8,7 @@ from app.api.common.request_dtos import BaseRequest
 
 class CreateNpsSurveyResponseRequest(BaseRequest):
     survey_id: RequiredStr
-    user_id: RequiredStr
+    user_id: Optional[str] = None
     score: int
     feedback: Optional[str] = None
 

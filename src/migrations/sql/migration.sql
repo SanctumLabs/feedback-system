@@ -1,7 +1,5 @@
 BEGIN;
 
-CREATE SCHEMA IF NOT EXISTS feedback
-
 CREATE TABLE feedback.alembic_version (
     version_num VARCHAR(32) NOT NULL, 
     CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num)
@@ -148,4 +146,17 @@ VALUES (
   true
 );
 
+UPDATE feedback.alembic_version SET version_num='c8ec7d381419' WHERE feedback.alembic_version.version_num = 'a1361dd915d8';
+
+-- Running upgrade c8ec7d381419 -> 4a86ba097b0e
+
+ALTER TABLE feedback.responses DROP CONSTRAINT response_user_survey_constraint;
+
+ALTER TABLE feedback.responses DROP CONSTRAINT response_identifier_user_constraint;
+
+ALTER TABLE feedback.responses ALTER COLUMN user_id DROP NOT NULL;
+
+UPDATE feedback.alembic_version SET version_num='4a86ba097b0e' WHERE feedback.alembic_version.version_num = 'c8ec7d381419';
+
 COMMIT;
+

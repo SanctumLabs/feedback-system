@@ -19,21 +19,9 @@ class Response(Base):
     Represents a Response to a previously submitted survey in the database
     """
 
-    __table_args__ = (
-        UniqueConstraint(
-            "identifier",
-            "user_id",
-            name="response_identifier_user_constraint",
-        ),
-        UniqueConstraint(
-            "user_id",
-            "survey_id",
-            name="response_user_survey_constraint",
-        ),
-        {"schema": "feedback"},
-    )
+    __table_args__ = {"schema": "feedback"}
     survey_id: Mapped[String] = mapped_column(ForeignKey("feedback.surveys.identifier"))
-    user_id = Column(String, nullable=False)
+    user_id = Column(String, nullable=True)
     score = Column(Integer, name="score", nullable=False)
     feedback = Column(String, name="feedback", nullable=True)
 

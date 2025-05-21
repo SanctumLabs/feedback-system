@@ -8,11 +8,7 @@ Create Date: 2025-05-07 15:03:26.921254
 from typing import Sequence, Union
 
 from alembic import op
-import sqlalchemy as sa
 from sqlalchemy import text
-from sqlalchemy.orm import sessionmaker
-
-Session = sessionmaker()
 
 
 # revision identifiers, used by Alembic.
@@ -24,12 +20,14 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-    bind = op.get_bind()
-    session = Session(bind=bind)
-
     with open("migrations/sql/initial_survey.sql") as f:
         sql = f.read()
-        session.execute(text(sql))
+
+    # Get the connection - this works in both online and offline modes
+    connection = op.get_bind()
+    
+    # Simply execute the SQL directly
+    connection.execute(text(sql))
 
 def downgrade() -> None:
     """Downgrade schema."""

@@ -21,7 +21,7 @@ class ResponseEntity(BaseModel, Entity):
     """
 
     id: UniqueId = Entity.next_id()
-    user_id: str
+    user_id: Optional[str] = None
     survey_id: str
     score: Score
     comment: Optional[Comment] = None
@@ -34,9 +34,6 @@ class ResponseEntity(BaseModel, Entity):
         survey_id = data.get("survey_id", survey_identifier)
         score = data.get("score", None)
         comment = data.get("comment", None)
-
-        if not user_id:
-            raise ValueError("User ID is required when creating a new response entity.")
 
         if not survey_id:
             raise ValueError(
