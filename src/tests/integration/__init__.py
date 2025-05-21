@@ -5,7 +5,7 @@ from app.infra.database.utils import make_engine
 from app.infra.database.migrator import create_database, drop_database
 from app.settings import DatabaseSettings
 from testcontainers.postgres import PostgresContainer
-from ..fixtures.constants import (
+from tests.fixtures.constants import (
     TEST_DATABASE_VERSION,
     TEST_DATABASE_USERNAME,
     TEST_DATABASE_PASSWORD,

@@ -2,6 +2,10 @@ BIN_DIR = $(PWD)/bin
 # make arguments that are defaulted
 DOCKER_FILE ?= Dockerfile
 DOCKER_IMAGE_TAG ?= feedback-service
+DOCKER_CONTAINER_NAME ?= feedback-service
+
+# Default database schema
+DATABASE_SCHEMA ?= feedback
 
 # Define colors
 RED=\033[0;31m
@@ -85,13 +89,6 @@ PORT ?= 8000
 
 .PHONY: run
 run: ## Runs the project
-	@echo "${GREEN} Running application on port $(PORT)${NC}"
-	cd src && uvicorn app.main:app --host 0.0.0.0 --port $(PORT)
-
-.PHONY: run-reload
-run-reload: ## Runs the application with reload flag set
-	@echo "${GREEN} Running application with reload set on port $(PORT) ${NC}"
-	cd src && uvicorn app.main:app --host 0.0.0.0 --port $(PORT) --reload
 	@echo "${GREEN} Running application on port $(PORT)${NC}"
 	cd src && uvicorn app.main:app --host 0.0.0.0 --port $(PORT)
 
@@ -205,23 +202,73 @@ migrateEnsureVersion: ## Create the alembic version table if it doesn't exist al
 	cd src && alembic ensure_version
 	@echo "${GREEN} >>>> Done checking alembic version table <<<< ${NC}"
 
+.PHONY: seed
+seed: ## Wipe database and re-create with seed data
+	@echo "${GREEN} >>>> Seeding database <<<< ${NC}"
+	cd src && python -m app.commands.wipe_db
+	cd src && alembic upgrade head
+	cd src && python -m app.commands.seed
+
+.PHONY: wipedb
+wipedb: ## Wipe database
+	@echo "${GREEN} >>>> Seeding database <<<< ${NC}"
+	cd src && python -m app.commands.wipe_db
+
+MIGRATION_SCRIPT_DIR ?= migrations/sql/migration.sql
+.PHONY: generateSql
+generateSql: ## generate SQL script for a given revision. The MIGRATION_SCRIPT_DIR is optional. Usage: make generateSql REVISION=revision MIGRATION_SCRIPT_DIR=migration.sql
+	@echo "${GREEN} >>>> Generating SQL <<<< ${NC}"
+	cd src && alembic upgrade $(REVISION) --sql > $(MIGRATION_SCRIPT_DIR)
+
 .PHONY: dockerMigrate
 dockerMigrateGenerate: ## Generate database migrations using Docker
-	@echo "${GREEN} >>>> Migrating up <<<< ${NC}"
-	docker exec -i -t feedback-service-backend alembic revision --autogenerate
-	@echo "${GREEN} >>>> Done migrating up <<<< ${NC}"
+	@if ! docker image inspect $(DOCKER_IMAGE_TAG) >/dev/null 2>&1; then \
+		echo "${GREEN} >>>> Migrating up <<<< ${NC}"
+		docker build -f $(DOCKER_FILE) . -t $(DOCKER_IMAGE_TAG); \
+		echo "${GREEN} >>> Done building Docker image $(DOCKER_IMAGE_TAG) <<<< ${NC}"; \
+	else \
+		echo "${GREEN} >>> Migrating database <<<< ${NC}"; \
+		docker exec -i -t $(DOCKER_IMAGE_TAG) alembic revision --autogenerate
+		echo "${GREEN} >>>> Done migrating up <<<< ${NC}"
+	fi
 
 .PHONY: dockerMigrate
 dockerMigrate: ## Run database migrations
-	@echo "${GREEN} >>>> Migrating up <<<< ${NC}"
-	docker exec -i -t feedback-service-backend alembic upgrade head
-	@echo "${GREEN} >>>> Done migrating up <<<< ${NC}"
+	@if ! docker image inspect $(DOCKER_IMAGE_TAG) >/dev/null 2>&1; then \
+		echo "${GREEN} >>> Building Docker image '$(DOCKER_IMAGE_TAG)' as it does not exist locally <<<< ${NC}"; \
+		docker build -f $(DOCKER_FILE) . -t $(DOCKER_IMAGE_TAG); \
+		echo "${GREEN} >>> Done building Docker image $(DOCKER_IMAGE_TAG) <<<< ${NC}"; \
+	fi
+	@if ! docker ps -a --format '{{.Names}}' | grep -q $(DOCKER_CONTAINER_NAME) >/dev/null 2>&1; then \
+		echo "${GREEN} >>> Starting container '$(DOCKER_CONTAINER_NAME)' from image '$(DOCKER_IMAGE_TAG)' <<<< ${NC}"; \
+		docker run -d --name $(DOCKER_CONTAINER_NAME) $(DOCKER_IMAGE_TAG); \
+		echo "${GREEN} >>> Container $(DOCKER_CONTAINER_NAME) started <<<< ${NC}"; \
+	elif ! docker ps --format '{{.Names}}' | grep -q $(DOCKER_CONTAINER_NAME) >/dev/null 2>&1; then \
+		echo "${GREEN} >>> Starting existing container '$(DOCKER_CONTAINER_NAME)' <<<< ${NC}"; \
+		docker start $(DOCKER_CONTAINER_NAME); \
+	fi
+	@echo "${GREEN} >>> Migrating database <<<< ${NC}"; \
+	docker exec -i -t $(DOCKER_CONTAINER_NAME) alembic upgrade head; \
+	echo "${GREEN} >>>> Done running migrations <<<< ${NC}"
 
-.PHONY: seed
+.PHONY: dockerSeed
 dockerSeed: ## Wipe database and re-create with seed data
-	docker exec -i -t feedback-service-backend python -m app.commands.wipe_db
-	docker exec -i -t feedback-service-backend alembic upgrade head
-	docker exec -i -t feedback-service-backend python -m app.commands.seed
+	@if ! docker image inspect $(DOCKER_IMAGE_TAG) >/dev/null 2>&1; then \
+		echo "${GREEN} >>> Building Docker image '$(DOCKER_IMAGE_TAG)' as it does not exist locally <<<< ${NC}"; \
+		docker build -f $(DOCKER_FILE) . -t $(DOCKER_IMAGE_TAG); \
+		echo "${GREEN} >>> Done building Docker image $(DOCKER_IMAGE_TAG) <<<< ${NC}"; \
+		echo "${GREEN} >>>> Seeding database <<<< ${NC}" \
+		docker exec -i -t $(DOCKER_IMAGE_TAG) python -m app.commands.wipe_db \
+		docker exec -i -t $(DOCKER_IMAGE_TAG) alembic upgrade head \
+		docker exec -i -t $(DOCKER_IMAGE_TAG) python -m app.commands.seed \
+		echo "\n${GREEN} >>>> Done seeding database <<<< ${NC}"; \
+	else \
+		echo "${GREEN} >>>> Seeding database <<<< ${NC}" \
+		docker exec -i -t $(DOCKER_IMAGE_TAG) python -m app.commands.wipe_db \
+		docker exec -i -t $(DOCKER_IMAGE_TAG) alembic upgrade head \
+		docker exec -i -t $(DOCKER_IMAGE_TAG) python -m app.commands.seed \
+		echo "\n${GREEN} >>>> Done seeding database <<<< ${NC}"; \
+	fi
 
 ################################################## Docker Commands ########################################################
 
@@ -245,7 +292,7 @@ buildDockerImage: ## Build Docker image
 .PHONY: runDocker
 runDocker: buildDockerImage createDockerEnvFile ## Builds the docker image and runs it
 	@echo "${GREEN} >>>> Running Docker container $(DOCKER_IMAGE_TAG) <<<< ${NC}"
-	docker run -t $(DOCKER_IMAGE_TAG)
+	docker run --env-file .env.docker -t $(DOCKER_IMAGE_TAG)
 
 .PHONY: runDockerDev
 runDockerDev: createDockerEnvFile ## Runs the Docker container for the service in dev mode

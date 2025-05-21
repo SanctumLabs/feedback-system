@@ -1,9 +1,5 @@
-from .request_dtos import BaseRequest
-from .response_dtos import BaseResponse, BaseListResponse
+from app.api.common.request_dtos import BaseRequest
+from app.api.common.response_dtos import BaseResponse, BaseListResponse
 
 
-__all__ = [
-    "BaseRequest",
-    "BaseResponse",
-    "BaseListResponse"
-]
+__all__ = ["BaseRequest", "BaseResponse", "BaseListResponse"]

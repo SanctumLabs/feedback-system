@@ -5,10 +5,10 @@ Survey Entity that represents a survey
 from typing import Dict, Optional, List
 from pydantic import BaseModel
 from app.core.entities import AggregateRoot, Entity, UniqueId
-from .survey_type import SurveyType
-from .survey_status import SurveyStatus
-from .question_entity import QuestionEntity
-from .response_entity import ResponseEntity
+from app.domain.entities.survey_type import SurveyType
+from app.domain.entities.survey_status import SurveyStatus
+from app.domain.entities.question_entity import QuestionEntity
+from app.domain.entities.response_entity import ResponseEntity
 
 
 class SurveyEntity(BaseModel, AggregateRoot):
@@ -59,8 +59,12 @@ class SurveyEntity(BaseModel, AggregateRoot):
             title=title,
             survey_type=SurveyType(survey_type),
             status=SurveyStatus(status),
-            questions=[QuestionEntity.from_dict(question, identifier) for question in questions],
-            responses=[ResponseEntity.from_dict(response, identifier) for response in responses],
+            questions=[
+                QuestionEntity.from_dict(question, identifier) for question in questions
+            ],
+            responses=[
+                ResponseEntity.from_dict(response, identifier) for response in responses
+            ],
         )
 
     def to_dict(self) -> Dict[str, str]:

@@ -1,9 +1,9 @@
 from app.domain.usecases.surveys import (
-    CreateSurveyUseCase, 
+    CreateSurveyUseCase,
     CreateSurveyUseCaseDep,
     GetAllSurveysUseCase,
     GetAllSurveysUseCaseDep,
-    GetSurveyByIdUseCase, 
+    GetSurveyByIdUseCase,
     GetSurveyByIdUseCaseDep,
     UpdateSurveyUseCase,
     UpdateSurveyUseCaseDep,
@@ -12,7 +12,7 @@ from app.domain.usecases.surveys import (
 )
 from app.domain.usecases.responses import (
     CreateSurveyResponseUseCase,
-    CreateSurveyResponseUseCaseDep
+    CreateSurveyResponseUseCaseDep,
 )
 
 __all__ = [

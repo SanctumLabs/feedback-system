@@ -1,4 +1,4 @@
-from .entity import Entity
+from app.core.entities.entity import Entity
 
 
 class Aggregate(Entity):

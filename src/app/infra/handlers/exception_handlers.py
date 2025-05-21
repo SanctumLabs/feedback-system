@@ -1,11 +1,8 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.status import (
-    HTTP_400_BAD_REQUEST,
-    HTTP_403_FORBIDDEN,
     HTTP_404_NOT_FOUND,
     HTTP_409_CONFLICT,
-    HTTP_500_INTERNAL_SERVER_ERROR,
 )
 from sanctumlabs_dbkit.exceptions import ModelNotFoundError
 

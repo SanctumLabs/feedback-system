@@ -27,12 +27,12 @@ class Survey(Base):
     user_id = Column(String, name="user_id", nullable=False)
     title = Column(String, name="title", nullable=False, unique=True)
     status = Column(
-        Enum(SurveyStatus),
+        Enum(SurveyStatus, name="survey_status", schema="feedback"),
         name="status",
         default=SurveyStatus.ACTIVE,
     )
     survey_type = Column(
-        Enum(SurveyType),
+        Enum(SurveyType, name="survey_type", schema="feedback"),
         name="survey_type",
     )
     questions: Mapped[List["Question"]] = relationship(back_populates="survey")

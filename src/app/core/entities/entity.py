@@ -1,7 +1,7 @@
 from typing import Optional
 from dataclasses import dataclass, field
 from datetime import datetime
-from .unique_id import UniqueId
+from app.core.entities.unique_id import UniqueId
 
 
 @dataclass(frozen=True, kw_only=True)

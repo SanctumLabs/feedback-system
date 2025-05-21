@@ -10,6 +10,7 @@ from app.repositories.mappers import (
     map_survey_model_to_entity,
 )
 
+
 class SurveyReadRepositoryAdapter(SurveyReadRepositoryPort):
     """
     Survey read repository adapter handles the reading operations for retrieving survey
@@ -19,7 +20,9 @@ class SurveyReadRepositoryAdapter(SurveyReadRepositoryPort):
         self.db_client = db_client
         self.session = db_client.session
 
-    async def get_by_id(self, id: str, callback: Optional[Callback]) -> Optional[SurveyEntity]:
+    async def get_by_id(
+        self, id: str, callback: Optional[Callback]
+    ) -> Optional[SurveyEntity]:
         if callback:
             logger.info(f"Setting up callback for retrieving survey by id {id}")
             on_commit(self.session, callback)
@@ -30,14 +33,14 @@ class SurveyReadRepositoryAdapter(SurveyReadRepositoryPort):
                 survey_model = session.query(Survey).filter_by(identifier=id).first()
                 if not survey_model:
                     logger.warning(f"Survey {id} not found")
-                    return None  
+                    return None
                 return map_survey_model_to_entity(survey_model)
         except Exception as exc:
             logger.error(f"Failed to retrieve survey by id {id}. {exc}")
-            raise exc        
+            raise exc
 
     async def get_all(
-        self, callback: Optional[Callback] = None        
+        self, callback: Optional[Callback] = None
     ) -> Sequence[SurveyEntity]:
         if callback:
             logger.info("Setting up callback for retrieving all surveys")

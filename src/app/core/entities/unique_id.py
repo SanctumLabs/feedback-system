@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from cyksuid.v2 import ksuid, parse
+from cyksuid.v2 import ksuid
 
 
 @dataclass(frozen=True)

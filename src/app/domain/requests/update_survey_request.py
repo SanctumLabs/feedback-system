@@ -4,7 +4,6 @@ Request objects that are used when update a survey
 
 from typing import Optional, List, Dict
 from app.domain.entities import SurveyStatus, SurveyType, QuestionType
-from typing import Optional
 
 
 class UpdateQuestionOptionRequest:

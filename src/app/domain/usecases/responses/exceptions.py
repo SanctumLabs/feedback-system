@@ -2,6 +2,7 @@ from app.core.exceptions import EntityNotFoundException
 
 # Survey Response exceptions
 
+
 class CreateSurveyResponseException(Exception):
     """Create Survey Response Exception"""
 
@@ -12,6 +13,7 @@ class SurveyResponseNotFoundError(EntityNotFoundException):
 
 class SurveyResponseAlreadyExistsError(Exception):
     """Survey response already exists exception"""
+
 
 class GetSurveyResponseByIdException(Exception):
     """Get Survey response by ID Exception"""
@@ -28,6 +30,6 @@ class UpdateSurveyResponseException(Exception):
 class DeleteSurveyResponseException(Exception):
     """Delete Survey response exception"""
 
-    
+
 class GetSurveyResponseException(Exception):
     """Get Survey Response Exception"""

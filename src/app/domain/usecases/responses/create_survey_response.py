@@ -29,18 +29,23 @@ class CreateSurveyResponseUseCase(UseCase):
         Returns:
         """
         if not survey_response:
-            logger.error(f"Invalid survey response data provided")
+            logger.error("Invalid survey response data provided")
             raise CreateSurveyResponseException("Invalid survey response provided")
         try:
+
             def on_commit(db_session):
                 logger.info("Callback invoked on commit")
-                
+
             logger.info(f"creating new survey response: {survey_response}")
-            created_survey_response = await self.responseWriteRepo.add(survey_response, on_commit)
+            created_survey_response = await self.responseWriteRepo.add(
+                survey_response, on_commit
+            )
             return created_survey_response
         except Exception as e:
             logger.error(f"Failed to create survey response with error: {e}", e)
             raise CreateSurveyResponseException("Failed to create survey response")
 
 
-CreateSurveyResponseUseCaseDep = Annotated[CreateSurveyResponseUseCase, Depends(CreateSurveyResponseUseCase)]
+CreateSurveyResponseUseCaseDep = Annotated[
+    CreateSurveyResponseUseCase, Depends(CreateSurveyResponseUseCase)
+]

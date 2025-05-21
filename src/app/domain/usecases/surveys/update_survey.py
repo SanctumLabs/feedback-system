@@ -31,13 +31,17 @@ class UpdateSurveyUseCase(UseCase):
         try:
 
             def on_commit(db_session):
-                logger.info(f"{__name__}> Invoking callback on commit of updating survey")
+                logger.info(
+                    f"{__name__}> Invoking callback on commit of updating survey"
+                )
 
             logger.info(f"{__name__}> updating survey {request.identifier}")
             survey = await self.surveyWriteRepo.update(request, on_commit)
             return survey
         except Exception as e:
-            logger.error(f"{__name__}> Failed to get survey {request.identifier} Err: {e}", e)
+            logger.error(
+                f"{__name__}> Failed to get survey {request.identifier} Err: {e}", e
+            )
             raise UpdateSurveyException(f"Failed to update survey {request.identifier}")
 
 

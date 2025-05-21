@@ -13,7 +13,7 @@ class QuestionType(Enum):
 
     RATING = "RATING"
     MULTIPLE_CHOICE = "MULTIPLE_CHOICE"
-    OPEN_TEXT_ = "OPEN_TEXT"
+    OPEN_TEXT = "OPEN_TEXT"
     UNKNOWN = "UNKNOWN"
 
     @classmethod

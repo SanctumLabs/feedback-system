@@ -1,5 +1,5 @@
 import logging
-from .logger import configure_logging
+from app.infra.logger.logger import configure_logging
 
 logger = logging.getLogger()
 

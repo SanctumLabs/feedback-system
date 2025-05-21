@@ -25,8 +25,11 @@ class DeleteSurveyUseCase(UseCase):
         Deletes a survey with a given ID from the repository.
         """
         try:
+
             def on_commit(db_session):
-                logger.info(f"{__name__}> Invoking callback on commit of deleting a survey")
+                logger.info(
+                    f"{__name__}> Invoking callback on commit of deleting a survey"
+                )
 
             logger.info(f"Deleting survey {identifier}")
             survey = await self.surveyWriteRepo.remove(identifier, on_commit)

@@ -4,9 +4,9 @@ Contains wrapper for the database client that handles connection to an underlyin
 
 from typing import Callable, Annotated
 from contextlib import contextmanager, AbstractContextManager
-from sanctumlabs_dbkit.sql import Session
 from fastapi import Depends
-from .utils import DBSessionDep
+from sanctumlabs_dbkit.sql import Session
+from app.infra.database.utils import DBSessionDep
 
 
 class DatabaseClient:

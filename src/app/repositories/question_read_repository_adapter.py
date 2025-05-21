@@ -16,3 +16,9 @@ class QuestionReadRepositoryAdapter(QuestionReadRepositoryPort):
 
     def get_all(self):
         raise NotImplementedError
+
+
+def question_read_repository_dep(
+    db_client: DatabaseClientDep,
+) -> QuestionReadRepositoryPort:
+    return QuestionReadRepositoryAdapter(db_client)

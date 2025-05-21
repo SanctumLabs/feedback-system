@@ -10,7 +10,6 @@ from app.infra.database.utils import (
 )
 from app.settings import Settings, get_settings as get_settings_dep
 from app.main import create_app
-from tests.fixtures.db_fixtures import *
 
 
 @pytest_asyncio.fixture

@@ -29,12 +29,13 @@ class CreateSurveyUseCase(UseCase):
         Returns:
         """
         if not survey:
-            logger.error(f"CreateSurveyUseCase> Invalid survey data provided")
+            logger.error("CreateSurveyUseCase> Invalid survey data provided")
             raise CreateSurveyException("Invalid survey request provided")
         try:
+
             def on_commit(db_session):
-                logger.info(f"CreateSurveyUseCase> Callback invoked on commit")
-                
+                logger.info("CreateSurveyUseCase> Callback invoked on commit")
+
             logger.info(f"CreateSurveyUseCase> creating new survey: {survey}")
             created_survey = await self.surveyWriteRepo.add(survey, on_commit)
             return created_survey

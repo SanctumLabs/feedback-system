@@ -1,8 +1,7 @@
-from pydantic import BaseModel, ConfigDict
 from typing import Any, Dict, Generic, Optional, Type, TypeVar
 from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict, Field
+
 from starlette.status import (
     HTTP_200_OK,
     HTTP_400_BAD_REQUEST,
@@ -36,6 +35,10 @@ class BaseResponse(BaseModel):
         )
     ```
     """
+
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+    deleted_at: Optional[datetime] = None
 
     model_config = ConfigDict(
         from_attributes=True, json_schema_serialization_defaults_required=True
@@ -163,15 +166,6 @@ example_not_found_error_response = example_response(
     example=NotFoundResponse(),
 )
 
-
-class BaseResponse(BaseModel):
-    created_at: Optional[datetime] = None
-    updated_at: Optional[datetime] = None
-    deleted_at: Optional[datetime] = None
-
-    model_config = ConfigDict(
-        from_attributes=True, json_schema_serialization_defaults_required=True
-    )
 
 class BaseListResponse(BaseModel):
     model_config = ConfigDict(
