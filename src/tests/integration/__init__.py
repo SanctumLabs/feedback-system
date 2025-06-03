@@ -37,7 +37,7 @@ class BaseIntegrationTestCases(unittest.TestCase):
 
         settings = DatabaseSettings(
             db_host=cls.postgres_container.get_container_host_ip(),
-            db_user=TEST_DATABASE_USERNAME,
+            db_username=TEST_DATABASE_USERNAME,
             db_password=TEST_DATABASE_PASSWORD,
             db_name=TEST_DATABASE_NAME,
             db_port=port,
