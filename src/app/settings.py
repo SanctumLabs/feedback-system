@@ -37,10 +37,12 @@ class DatabaseSettings(BaseSettings):
     db_log_level: Optional[str] = "INFO"
     db_autocommit: Optional[bool] = False
     db_autoflush: Optional[bool] = False
+    db_sslmode: Optional[str] = "require"
+    db_pool_pre_ping: Optional[bool] = True
 
     @property
     def database_url(self) -> str:
-        return f"{self.db_engine}+{self.db_driver}://{self.db_username}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}"
+        return f"{self.db_engine}+{self.db_driver}://{self.db_username}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}?sslmode={self.db_sslmode}"
 
 
 class Settings(BaseSettings):
