@@ -16,7 +16,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-
 # pylint: disable=too-few-public-methods
 class DatabaseSettings(BaseSettings):
     """
@@ -25,7 +24,7 @@ class DatabaseSettings(BaseSettings):
 
     db_host: Optional[str] = "localhost"
     db_port: Optional[str] = "5432"
-    db_username: Optional[str] = "carduka-user"
+    db_user: Optional[str] = "carduka-user"
     db_password: Optional[str] = "carduka-password"
     db_name: Optional[str] = "carduka_customer_engagement_database"
     db_schema: Optional[str] = "feedback"
@@ -42,7 +41,7 @@ class DatabaseSettings(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        return f"{self.db_engine}+{self.db_driver}://{self.db_username}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}?sslmode={self.db_sslmode}"
+        return f"{self.db_engine}+{self.db_driver}://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}?sslmode={self.db_sslmode}"
 
 
 class Settings(BaseSettings):
