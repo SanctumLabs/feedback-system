@@ -42,7 +42,15 @@ configurations. This file is not checked into VCS(Version Control System).
 You will first need to install the dependencies as specified in the [pyproject](pyproject.toml) file by running:
 
 ```shell
-uv install -r pyproject.toml
+uv venv
+```
+
+This creates a virtual environment at the directory `.venv`.
+
+Then run the below command
+
+```shell
+uv pip install -r pyproject.toml
 ```
 
 Or
