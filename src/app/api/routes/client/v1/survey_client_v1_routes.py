@@ -1,5 +1,5 @@
 from typing import Annotated
-from fastapi import APIRouter, Path, Depends
+from fastapi import APIRouter, Path, Depends, HTTPException
 
 from app.api.utils import api_example
 from app.domain.services import survey_service_dep, survey_response_service_dep
@@ -44,7 +44,7 @@ async def create_nps_response_to_survey(
         return ApiResponse(data=response)
     except Exception as e:
         logger.error(f"Failed to create survey response. Err: {e}", e)
-
+        raise HTTPException(status_code=400, detail=f"{e}")
 
 @router.get(
     "/surveys",
@@ -65,7 +65,7 @@ async def get_all_surveys(
         return ApiResponse(data=ListSurveyClientResponse(surveys=response))
     except Exception as e:
         logger.error(f"Failed to retrieve surveys. Err: {e}", e)
-
+        raise HTTPException(status_code=400, detail=f"{e}")
 
 @router.get(
     "/surveys/{uuid}",
@@ -87,3 +87,4 @@ async def get_survey_by_id(
         return ApiResponse(data=response)
     except Exception as e:
         logger.error(f"Failed to retrieve survey by id {uuid}. Err: {e}", e)
+        raise HTTPException(status_code=400, detail=f"{e}")
