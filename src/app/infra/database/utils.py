@@ -19,13 +19,13 @@ def make_engine(
     """_summary_
 
     Args:
-        database_url (str): _description_
-        logging_enabled (bool, optional): _description_. Defaults to False.
-        pool_pre_ping (bool, optional): _description_. Defaults to True.
+        database_url (str): The database URL
+        logging_enabled (bool, optional): Whether logging is enabled. Defaults to False.
+        pool_pre_ping (bool, optional): Pre ping the database before initiating a connection pool. Defaults to True.
         pool_recycle (int, optional): Recycle connections every 5 minutes. Defaults to 300.
 
     Returns:
-        Engine: _description_
+        Engine: The database engine that is used to interact with the database
     """
     return create_engine(
         url=database_url,
@@ -43,13 +43,12 @@ def db_engine(settings: DatabaseSettingsDep) -> Engine:
     global _engine
 
     if not _engine:
-        database_url = f"{settings.db_engine}+{settings.db_driver}://{settings.db_user}:{settings.db_password}@{settings.db_host}:{settings.db_port}/{settings.db_name}?sslmode={settings.db_sslmode}"
         logger.info(
             f"DB Engine does not exist, setting up connection to DB on host {settings.db_host}, port {settings.db_port}, database {settings.db_name}, user {settings.db_user}"
         )
         
         _engine = make_engine(
-            database_url=database_url,
+            database_url=settings.database_url,
             logging_enabled=settings.db_logging_enabled,
             pool_pre_ping=settings.db_pool_pre_ping,
             pool_recycle=settings.db_pool_recycle,
