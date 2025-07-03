@@ -40,7 +40,7 @@ class CreateSurveyUseCase(UseCase):
             created_survey = await self.surveyWriteRepo.add(survey, on_commit)
             return created_survey
         except Exception as e:
-            logger.error(f"CreateSurveyUseCase> Failed to create survey Err: {e}", e)
+            logger.error(f"CreateSurveyUseCase> Failed to create survey Err: {str(e)}")
             raise CreateSurveyException("Failed to create survey")
 
 

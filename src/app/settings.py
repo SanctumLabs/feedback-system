@@ -38,6 +38,9 @@ class DatabaseSettings(BaseSettings):
     db_autoflush: Optional[bool] = False
     db_sslmode: Optional[str] = "require"
     db_pool_pre_ping: Optional[bool] = True
+    db_pool_recycle: Optional[int] = 300
+    db_connect_timeout: Optional[int] = 5
+    db_statement_timeout: Optional[int] = 30000
 
     @property
     def database_url(self) -> str:

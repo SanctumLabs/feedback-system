@@ -46,7 +46,7 @@ class SurveyService(SurveyServicePort):
             logger.info(f"Creating new survey: {entity}")
             return await self.createSurveyUseCase.execute(entity)
         except Exception as e:
-            logger.error(f"Failed to create survey: {entity} with error {e}", e)
+            logger.error(f"Failed to create survey: {entity} with error {str(e)}")
             raise e
 
     async def get_by_id(self, identifier: str) -> SurveyEntity:
@@ -54,7 +54,7 @@ class SurveyService(SurveyServicePort):
             logger.info(f"Retrieving survey: {identifier}")
             return await self.getSurveyByIdUseCase.execute(identifier)
         except Exception as e:
-            logger.error(f"Failed to retrieve survey: {identifier} with error {e}", e)
+            logger.error(f"Failed to retrieve survey: {identifier} with error {str(e)}")
             raise e
 
     async def get_all(self) -> Sequence[SurveyEntity]:
@@ -62,7 +62,7 @@ class SurveyService(SurveyServicePort):
             logger.info("Retrieving surveys")
             return await self.getAllSurveyUseCase.execute()
         except Exception as e:
-            logger.error(f"Failed to retrieve surveys with error {e}", e)
+            logger.error(f"Failed to retrieve surveys with error {str(e)}")
             raise e
 
     async def update(self, request: UpdateSurveyRequest):
@@ -71,7 +71,7 @@ class SurveyService(SurveyServicePort):
             return await self.updateSurveyUseCase.execute(request)
         except Exception as e:
             logger.error(
-                f"Failed to update survey: {request.identifier} with error {e}", e
+                f"Failed to update survey: {request.identifier} with error {str(e)}",
             )
             raise e
 
@@ -80,7 +80,7 @@ class SurveyService(SurveyServicePort):
             logger.info(f"Deleting survey: {identifier}")
             return await self.deleteSurveyUseCase.execute(identifier)
         except Exception as e:
-            logger.error(f"Failed to delete survey: {identifier} with error {e}", e)
+            logger.error(f"Failed to delete survey: {identifier} with error {str(e)}",)
             raise e
 
 
