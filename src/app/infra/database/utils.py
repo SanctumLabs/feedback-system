@@ -42,11 +42,7 @@ def make_engine(
 def db_engine(settings: DatabaseSettingsDep) -> Engine:
     global _engine
 
-    if not _engine:
-        logger.info(
-            f"DB Engine does not exist, setting up connection to DB on host {settings.db_host}, port {settings.db_port}, database {settings.db_name}, user {settings.db_user}"
-        )
-        
+    if not _engine:        
         _engine = make_engine(
             database_url=settings.database_url,
             logging_enabled=settings.db_logging_enabled,
@@ -55,10 +51,6 @@ def db_engine(settings: DatabaseSettingsDep) -> Engine:
             connect_timeout=settings.db_connect_timeout,
             statement_timeout=settings.db_statement_timeout
         )
-
-    logger.info(
-        f"DB Engine created and connected to DB on host {settings.db_host}, port {settings.db_port}, database {settings.db_name}, user {settings.db_user}"
-    )
 
     return _engine
 
