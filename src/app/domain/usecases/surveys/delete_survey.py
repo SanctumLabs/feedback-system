@@ -35,7 +35,7 @@ class DeleteSurveyUseCase(UseCase):
             survey = await self.surveyWriteRepo.remove(identifier, on_commit)
             return survey
         except Exception as e:
-            logger.error(f"Failed to get survey {identifier} with error: {e}", e)
+            logger.error(f"Failed to get survey {identifier} with error: {str(e)}")
             raise UpdateSurveyException(f"Failed to update survey {identifier}")
 
 

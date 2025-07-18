@@ -34,7 +34,7 @@ class GetAllSurveysUseCase(UseCase):
             surveys = await self.surveyReadRepo.get_all(on_commit)
             return surveys
         except Exception as e:
-            logger.error(f"{__name__}> Failed to create survey Err: {e}", e)
+            logger.error(f"{__name__}> Failed to create survey Err: {str(e)}")
             raise GetAllSurveysException("Failed to retrieve surveys")
 
 

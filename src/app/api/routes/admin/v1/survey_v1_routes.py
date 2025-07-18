@@ -1,5 +1,5 @@
 from typing import Annotated
-from fastapi import APIRouter, Path, Depends
+from fastapi import APIRouter, Path, Depends, HTTPException
 
 from app.api.utils import api_example
 from app.domain.services import survey_service_dep
@@ -39,7 +39,8 @@ async def create_new_survey(
 
         return ApiResponse(data=response)
     except Exception as e:
-        logger.error(f"Failed to create survey Err: {e}", e)
+        logger.error(f"Failed to create survey Err: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"{e}")
 
 
 @router.get(
@@ -60,7 +61,8 @@ async def get_all_surveys(
         response = list(map(map_survey_entity_to_response, surveys))
         return ApiResponse(data=ListSurveyResponse(surveys=response))
     except Exception as e:
-        logger.error(f"Failed to retrieve surveys. Err: {e}", e)
+        logger.error(f"Failed to retrieve surveys. Err: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"{e}")
 
 
 @router.get(
@@ -82,7 +84,8 @@ async def get_survey_by_id(
         response = map_survey_entity_to_response(survey)
         return ApiResponse(data=response)
     except Exception as e:
-        logger.error(f"Failed to retrieve survey by id {uuid}. Err: {e}", e)
+        logger.error(f"Failed to retrieve survey by id {uuid}. Err: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"{e}")
 
 
 @router.patch(
@@ -107,7 +110,8 @@ async def update_survey(
         response = map_survey_entity_to_response(updated_survey)
         return ApiResponse(data=response)
     except Exception as e:
-        logger.error(f"Failed to update survey {uuid}. Err: {e}", e)
+        logger.error(f"Failed to update survey {uuid}. Err: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"{e}")
 
 
 @router.delete(
@@ -128,4 +132,5 @@ async def delete_survey(
         await survey_service.remove(uuid)
         return ApiResponse(message="Successfully deleted survey")
     except Exception as e:
-        logger.error(f"Failed to delete survey {uuid}. Err: {e}", e)
+        logger.error(f"Failed to delete survey {uuid}. Err: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"{e}")

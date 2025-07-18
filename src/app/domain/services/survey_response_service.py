@@ -30,7 +30,7 @@ class SurveyResponseService(SurveyResponseServicePort):
             logger.info(f"Creating new survey: {entity}")
             return await self.createSurveyResponseUseCase.execute(entity)
         except Exception as e:
-            logger.error(f"Failed to create survey: {entity} with error {e}", e)
+            logger.error(f"Failed to create survey: {entity} with error {str(e)}")
             raise e
 
     async def get_by_id(self, identifier: str) -> SurveyEntity:

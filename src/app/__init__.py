@@ -6,7 +6,6 @@ from app.settings import Settings
 
 
 def bootstrap(settings: Settings) -> None:
-
     SessionLocal.configure(bind=make_engine(settings.database.database_url))
 
     configure_logging(settings)

@@ -34,7 +34,7 @@ class GetSurveyByIdUseCase(UseCase):
             survey = await self.surveyReadRepo.get_by_id(uuid, on_commit)
             return survey
         except Exception as e:
-            logger.error(f"{__name__}> Failed to get survey {uuid} Err: {e}", e)
+            logger.error(f"{__name__}> Failed to get survey {uuid} Err: {str(e)}")
             raise GetSurveyByIdException("Failed to retrieve survey {uuid}")
 
 

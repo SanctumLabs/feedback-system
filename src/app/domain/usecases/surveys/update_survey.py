@@ -40,7 +40,7 @@ class UpdateSurveyUseCase(UseCase):
             return survey
         except Exception as e:
             logger.error(
-                f"{__name__}> Failed to get survey {request.identifier} Err: {e}", e
+                f"{__name__}> Failed to get survey {request.identifier} Err: {str(e)}"
             )
             raise UpdateSurveyException(f"Failed to update survey {request.identifier}")
 

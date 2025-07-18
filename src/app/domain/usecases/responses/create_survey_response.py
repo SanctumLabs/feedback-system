@@ -42,7 +42,7 @@ class CreateSurveyResponseUseCase(UseCase):
             )
             return created_survey_response
         except Exception as e:
-            logger.error(f"Failed to create survey response with error: {e}", e)
+            logger.error(f"Failed to create survey response with error: {str(e)}")
             raise CreateSurveyResponseException("Failed to create survey response")
 
 
