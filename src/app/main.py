@@ -4,7 +4,7 @@ from typing import Any, AsyncGenerator, Dict
 from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 
-# from app import bootstrap
+from app import bootstrap
 from app.infra.handlers import attach_exception_handlers
 from app.api.routes import api_router
 from app.settings import get_settings
@@ -19,7 +19,7 @@ def create_app() -> FastAPI:
         # See https://github.com/tiangolo/fastapi/discussions/8208
         settings = app.dependency_overrides.get(get_settings, get_settings)()
 
-        # bootstrap(settings)
+        bootstrap(settings)
 
         yield
 
