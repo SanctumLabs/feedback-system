@@ -4,7 +4,7 @@ from cyksuid.v2 import ksuid
 
 @dataclass(frozen=True)
 class UniqueId:
-    value: str = field(default_factory=str(ksuid()), hash=True)
+    value: str = field(default_factory=lambda: str(ksuid()), hash=True)
 
     @classmethod
     def next_id(cls) -> "UniqueId":
@@ -17,10 +17,12 @@ class UniqueId:
         Returns:
             A unique generated id
         """
-        return UniqueId(value=str(ksuid()))
+        return cls()
 
     def __len__(self) -> int:
         return len(self.value)
 
     def __eq__(self, other: "UniqueId") -> bool:
+        if not isinstance(other, UniqueId):
+            return False
         return self.value == other.value

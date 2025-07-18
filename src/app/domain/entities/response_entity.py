@@ -30,10 +30,14 @@ class ResponseEntity(BaseModel, Entity):
     def from_dict(
         data: Dict[str, str], survey_identifier: Optional[str] = None
     ) -> "ResponseEntity":
+        # either use a uniquely generated ID or the one provided
+        uniqueId = Entity.next_id()
+        identifier = data.get("identifier", uniqueId.value)
+
         user_id = data.get("user_id", None)
         survey_id = data.get("survey_id", survey_identifier)
         score = data.get("score", None)
-        comment = data.get("comment", None)
+        comment = data.get("feedback", None)
 
         if not survey_id:
             raise ValueError(
@@ -44,6 +48,7 @@ class ResponseEntity(BaseModel, Entity):
             raise ValueError("Score is required when creating a new response entity.")
 
         return ResponseEntity(
+            id = UniqueId(identifier),
             user_id=user_id,
             survey_id=survey_id,
             score=Score(score),
