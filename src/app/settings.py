@@ -25,6 +25,7 @@ class DatabaseSettings(BaseSettings):
     db_host: Optional[str] = "localhost"
     db_port: Optional[str] = "5432"
     db_user: Optional[str] = "carduka-user"
+    db_username: Optional[str] = None
     db_password: Optional[str] = "carduka-password"
     db_name: Optional[str] = "carduka_customer_engagement_database"
     db_schema: Optional[str] = "feedback"
@@ -44,8 +45,19 @@ class DatabaseSettings(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        return f"{self.db_engine}+{self.db_driver}://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}?sslmode={self.db_sslmode}"
+        return f"{self.db_engine}+{self.db_driver}://{self.database_username}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}?sslmode={self.db_sslmode}"
+    
+    @property
+    def database_username(self) -> str:
+        """Retrieves the database username from the settings configuration with the priority to fetch the `db_username` field if available.
+        If not, then the `db_user` field is used
 
+        Returns:
+            str: database username
+        """
+        if self.db_username:
+            return self.db_username
+        return self.db_user
 
 class Settings(BaseSettings):
     """
