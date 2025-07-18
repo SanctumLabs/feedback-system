@@ -268,21 +268,24 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+lint = [
+    { name = "black" },
+    { name = "flake8" },
+    { name = "ruff" },
+]
 test = [
     { name = "coverage" },
     { name = "faker" },
+    { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "pytest-sugar" },
     { name = "testcontainers" },
 ]
 tools = [
     { name = "alembic" },
-    { name = "black" },
-    { name = "flake8" },
     { name = "isort" },
     { name = "mypy" },
     { name = "python-dotenv" },
-    { name = "ruff" },
 ]
 
 [package.metadata]
@@ -303,21 +306,24 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+lint = [
+    { name = "black", specifier = ">=25.1.0" },
+    { name = "flake8", specifier = ">=7.2.0" },
+    { name = "ruff", specifier = ">=0.11.6" },
+]
 test = [
     { name = "coverage", specifier = ">=7.8.0" },
     { name = "faker", specifier = ">=37.1.0" },
+    { name = "pytest", specifier = ">=8.3.5" },
     { name = "pytest-asyncio", specifier = ">=0.26.0" },
     { name = "pytest-sugar", specifier = ">=1.0.0" },
     { name = "testcontainers", extras = ["postgres"], specifier = ">=4.10.0" },
 ]
 tools = [
     { name = "alembic", specifier = ">=1.15.2" },
-    { name = "black", specifier = ">=25.1.0" },
-    { name = "flake8", specifier = ">=7.2.0" },
     { name = "isort", specifier = ">=6.0.1" },
     { name = "mypy", specifier = ">=1.15.0" },
     { name = "python-dotenv", specifier = ">=1.1.0" },
-    { name = "ruff", specifier = ">=0.11.6" },
 ]
 
 [[package]]

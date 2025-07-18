@@ -80,7 +80,9 @@ class SurveyService(SurveyServicePort):
             logger.info(f"Deleting survey: {identifier}")
             return await self.deleteSurveyUseCase.execute(identifier)
         except Exception as e:
-            logger.error(f"Failed to delete survey: {identifier} with error {str(e)}",)
+            logger.error(
+                f"Failed to delete survey: {identifier} with error {str(e)}",
+            )
             raise e
 
 
