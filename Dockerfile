@@ -23,7 +23,7 @@ ENV PIP_DEFAULT_TIMEOUT=100 \
 # hadolint ignore=DL3008
 RUN apt-get update \
     # hadolint ignore=SC1091
-    && apt-get install -y --no-install-recommends build-essential git libpq-dev \
+    && apt-get install -y --no-install-recommends build-essential git libpq5 libpq-dev postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=ghcr.io/astral-sh/uv:0.6.16 /uv /uvx /bin/
