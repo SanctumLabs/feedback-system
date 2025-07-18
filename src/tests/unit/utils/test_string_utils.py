@@ -1,9 +1,6 @@
 import unittest
 import pytest
-from faker import Faker
 from app.utils.string_utils import decode_url_string
-
-fake = Faker()
 
 
 @pytest.mark.unit
