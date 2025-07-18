@@ -80,7 +80,6 @@ install-git-hooks:
 install: ## Download dependencies
 	@echo "${GREEN} >>> Installing dependencies ${NC}"
 	uv pip install -r pyproject.toml
-	uv pip install -r pyproject.toml
 	@echo "${GREEN} >>> Done installing dependencies ${NC}"
 
 ################################################## Commands ########################################################

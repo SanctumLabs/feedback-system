@@ -45,7 +45,7 @@ def db_engine(settings: DatabaseSettingsDep) -> Engine:
         url = URL.create(
             f"{settings.db_engine}+{settings.db_driver}",
             username=settings.database_username,
-            password=settings.db_password,
+            password=settings.database_password,
             host=settings.db_host,
             database=settings.db_name,
         )

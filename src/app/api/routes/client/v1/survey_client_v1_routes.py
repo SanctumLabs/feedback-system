@@ -46,6 +46,7 @@ async def create_nps_response_to_survey(
         logger.error(f"Failed to create survey response. Err: {str(e)}")
         raise HTTPException(status_code=400, detail=f"{e}")
 
+
 @router.get(
     "/surveys",
     response_model=ApiResponse[ListSurveyClientResponse],
@@ -66,6 +67,7 @@ async def get_all_surveys(
     except Exception as e:
         logger.error(f"Failed to retrieve surveys. Err: {str(e)}")
         raise HTTPException(status_code=400, detail=f"{e}")
+
 
 @router.get(
     "/surveys/{uuid}",

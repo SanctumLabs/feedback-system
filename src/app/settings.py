@@ -14,7 +14,10 @@ from fastapi import Depends
 from pydantic_settings import BaseSettings
 from dotenv import load_dotenv
 
+from app.utils import decode_url_string
+
 load_dotenv()
+
 
 # pylint: disable=too-few-public-methods
 class DatabaseSettings(BaseSettings):
@@ -45,8 +48,8 @@ class DatabaseSettings(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        return f"{self.db_engine}+{self.db_driver}://{self.database_username}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}?sslmode={self.db_sslmode}"
-    
+        return f"{self.db_engine}+{self.db_driver}://{self.database_username}:{self.database_password}@{self.db_host}:{self.db_port}/{self.db_name}?sslmode={self.db_sslmode}"
+
     @property
     def database_username(self) -> str:
         """Retrieves the database username from the settings configuration with the priority to fetch the `db_username` field if available.
@@ -58,6 +61,20 @@ class DatabaseSettings(BaseSettings):
         if self.db_username:
             return self.db_username
         return self.db_user
+
+    @property
+    def database_password(self) -> str:
+        """Retrieves the database password from the settings configuration. Note that this cleans up the database password before returning
+
+        Returns:
+            str: database password
+        """
+        return (
+            decode_url_string(self.db_password)
+            if self.db_password
+            else self.db_password
+        )
+
 
 class Settings(BaseSettings):
     """
