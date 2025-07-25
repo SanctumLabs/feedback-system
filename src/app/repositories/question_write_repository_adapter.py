@@ -6,6 +6,7 @@ from app.repositories.mappers import (
 )
 from app.infra.database import DatabaseClientDep
 from app.infra.logger import logger
+from app.infra.logger import logger, log_function_call
 
 
 class QuestionWriteRepositoryAdapter(QuestionWriteRepositoryPort):
@@ -17,6 +18,7 @@ class QuestionWriteRepositoryAdapter(QuestionWriteRepositoryPort):
         self.db_client = db_client
         self.session = self.db_client.session
 
+    @log_function_call()
     async def add(self, entity: QuestionEntity):
         try:
             with self.session() as session:

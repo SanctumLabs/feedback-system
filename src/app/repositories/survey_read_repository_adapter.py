@@ -9,6 +9,7 @@ from app.repositories.models import Survey
 from app.repositories.mappers import (
     map_survey_model_to_entity,
 )
+from app.infra.logger import logger, log_function_call
 
 
 class SurveyReadRepositoryAdapter(SurveyReadRepositoryPort):
@@ -20,6 +21,7 @@ class SurveyReadRepositoryAdapter(SurveyReadRepositoryPort):
         self.db_client = db_client
         self.session = db_client.session
 
+    @log_function_call()
     async def get_by_id(
         self, id: str, callback: Optional[Callback]
     ) -> Optional[SurveyEntity]:
@@ -39,6 +41,7 @@ class SurveyReadRepositoryAdapter(SurveyReadRepositoryPort):
             logger.error(f"Failed to retrieve survey by id {id}. {exc}")
             raise exc
 
+    @log_function_call()
     async def get_all(
         self, callback: Optional[Callback] = None
     ) -> Sequence[SurveyEntity]:

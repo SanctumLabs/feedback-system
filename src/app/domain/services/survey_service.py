@@ -13,7 +13,7 @@ from app.domain.usecases import (
     UpdateSurveyUseCaseDep,
     DeleteSurveyUseCaseDep,
 )
-from app.infra.logger import logger
+from app.infra.logger import logger, log_function_call
 from app.domain.ports.inbound import SurveyServicePort
 
 
@@ -41,33 +41,37 @@ class SurveyService(SurveyServicePort):
         self.updateSurveyUseCase = updateSurveyUseCase
         self.deleteSurveyUseCase = deleteSurveyUseCase
 
+    @log_function_call()
     async def add(self, entity: SurveyEntity) -> SurveyEntity:
+        logger.info(f"Creating new survey: {entity}")
         try:
-            logger.info(f"Creating new survey: {entity}")
             return await self.createSurveyUseCase.execute(entity)
         except Exception as e:
             logger.error(f"Failed to create survey: {entity} with error {str(e)}")
             raise e
 
+    @log_function_call()
     async def get_by_id(self, identifier: str) -> SurveyEntity:
+        logger.info(f"Retrieving survey: {identifier}")
         try:
-            logger.info(f"Retrieving survey: {identifier}")
             return await self.getSurveyByIdUseCase.execute(identifier)
         except Exception as e:
             logger.error(f"Failed to retrieve survey: {identifier} with error {str(e)}")
             raise e
 
+    # @log_function_call()
     async def get_all(self) -> Sequence[SurveyEntity]:
+        logger.info("Retrieving surveys")
         try:
-            logger.info("Retrieving surveys")
             return await self.getAllSurveyUseCase.execute()
         except Exception as e:
             logger.error(f"Failed to retrieve surveys with error {str(e)}")
             raise e
 
+    @log_function_call()
     async def update(self, request: UpdateSurveyRequest):
+        logger.info(f"Updating survey: {request.identifier}")
         try:
-            logger.info(f"Updating survey: {request.identifier}")
             return await self.updateSurveyUseCase.execute(request)
         except Exception as e:
             logger.error(
@@ -75,9 +79,10 @@ class SurveyService(SurveyServicePort):
             )
             raise e
 
+    @log_function_call()
     async def remove(self, identifier: str):
+        logger.info(f"Deleting survey: {identifier}")
         try:
-            logger.info(f"Deleting survey: {identifier}")
             return await self.deleteSurveyUseCase.execute(identifier)
         except Exception as e:
             logger.error(

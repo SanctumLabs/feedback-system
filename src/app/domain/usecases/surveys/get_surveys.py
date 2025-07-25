@@ -10,6 +10,7 @@ from app.repositories import survey_read_repository_dep
 from app.infra.logger import logger
 from app.core.usecase import UseCase
 from app.domain.usecases.surveys.exceptions import GetAllSurveysException
+from app.infra.logger import logger, log_function_call
 
 
 class GetAllSurveysUseCase(UseCase):
@@ -19,6 +20,7 @@ class GetAllSurveysUseCase(UseCase):
     ):
         self.surveyReadRepo = surveyReadRepo
 
+    @log_function_call()
     async def execute(self) -> Sequence[SurveyEntity]:
         """
         Retrieves surveys from the repository.
@@ -28,13 +30,13 @@ class GetAllSurveysUseCase(UseCase):
         try:
 
             def on_commit(db_session):
-                logger.info(f"{__name__}> Callback invoked on commit")
+                logger.info(f"Callback invoked on commit")
 
-            logger.info(f"{__name__}> retrieving surveys")
+            logger.info(f"retrieving surveys")
             surveys = await self.surveyReadRepo.get_all(on_commit)
             return surveys
         except Exception as e:
-            logger.error(f"{__name__}> Failed to create survey Err: {str(e)}")
+            logger.error(f"Failed to retrieve surveys with  Err: {str(e)}")
             raise GetAllSurveysException("Failed to retrieve surveys")
 
 

@@ -48,7 +48,7 @@ class ResponseEntity(BaseModel, Entity):
             raise ValueError("Score is required when creating a new response entity.")
 
         return ResponseEntity(
-            id = UniqueId(identifier),
+            id=UniqueId(identifier),
             user_id=user_id,
             survey_id=survey_id,
             score=Score(score),

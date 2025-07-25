@@ -1,6 +1,4 @@
-import logging
-from app.infra.logger.logger import configure_logging
+from app.infra.logger.logger import configure_logging, logger
+from app.infra.logger.utils import log_function_call
 
-logger = logging.getLogger()
-
-__all__ = ["configure_logging", "logger"]
+__all__ = ["configure_logging", "logger", "log_function_call"]

@@ -8,9 +8,12 @@ from app import bootstrap
 from app.infra.handlers import attach_exception_handlers
 from app.api.routes import api_router
 from app.settings import get_settings
+from app.infra.middleware import LoggingMiddleware
 
 
 def create_app() -> FastAPI:
+    app_settings = get_settings()
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         # When the lifespan callback triggers, we don't get magical access to resolve dependencies from the FastAPI
@@ -24,10 +27,10 @@ def create_app() -> FastAPI:
         yield
 
     app = FastAPI(
-        title=get_settings().service_name,
-        description=get_settings().description,
-        docs_url="/docs" if get_settings().docs_enabled else None,
-        redoc_url="/redoc" if get_settings().docs_enabled else None,
+        title=app_settings.service_name,
+        description=app_settings.description,
+        docs_url="/docs" if app_settings.docs_enabled else None,
+        redoc_url="/redoc" if app_settings.docs_enabled else None,
         lifespan=lifespan,
     )
 
@@ -62,15 +65,16 @@ def create_app() -> FastAPI:
     attach_exception_handlers(app)
 
     app.include_router(api_router)
+    app.add_middleware(LoggingMiddleware, logger_name="http")
 
     def custom_openapi() -> Dict[str, Any]:
         if app.openapi_schema:
             return app.openapi_schema
 
         openapi_schema = get_openapi(
-            title=get_settings().service_name,
-            version=get_settings().version,
-            description=get_settings().description,
+            title=app_settings.service_name,
+            version=app_settings.version,
+            description=app_settings.description,
             routes=app.routes,
         )
 

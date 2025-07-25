@@ -17,6 +17,7 @@ from app.api.dtos.responses import (
 )
 from app.api.dtos.requests import CreateNpsSurveyResponseRequest
 from app.infra.logger import logger
+from app.infra.logger import logger, log_function_call
 
 router = APIRouter()
 
@@ -30,6 +31,7 @@ router = APIRouter()
     },
     description="Create an NPS response to an NPS survey",
 )
+@log_function_call()
 async def create_nps_response_to_survey(
     payload: CreateNpsSurveyResponseRequest,
     survey_response_service: SurveyResponseServicePort = Depends(
@@ -56,6 +58,7 @@ async def create_nps_response_to_survey(
     },
     description="Fetch all surveys",
 )
+@log_function_call()
 async def get_all_surveys(
     survey_service: SurveyServicePort = Depends(survey_service_dep),
 ) -> ApiResponse[ListSurveyClientResponse]:
@@ -78,6 +81,7 @@ async def get_all_surveys(
     },
     description="Fetch survey by id",
 )
+@log_function_call()
 async def get_survey_by_id(
     uuid: Annotated[str, Path(title="The ID of the survey to get")],
     survey_service: SurveyServicePort = Depends(survey_service_dep),

@@ -10,6 +10,7 @@ from app.repositories import survey_read_repository_dep
 from app.infra.logger import logger
 from app.core.usecase import UseCase
 from app.domain.usecases.surveys.exceptions import GetSurveyByIdException
+from app.infra.logger import logger, log_function_call
 
 
 class GetSurveyByIdUseCase(UseCase):
@@ -19,6 +20,7 @@ class GetSurveyByIdUseCase(UseCase):
     ):
         self.surveyReadRepo = surveyReadRepo
 
+    @log_function_call()
     async def execute(self, uuid: str) -> SurveyEntity:
         """
         Retrieves a survey with a given ID from the repository.

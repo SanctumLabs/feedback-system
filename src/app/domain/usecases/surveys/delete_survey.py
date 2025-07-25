@@ -6,9 +6,9 @@ from typing import Annotated
 from fastapi import Depends
 from app.domain.ports.outbound import SurveyWriteRepositoryPort
 from app.repositories import survey_write_repository_dep
-from app.infra.logger import logger
 from app.core.usecase import UseCase
 from app.domain.usecases.surveys.exceptions import UpdateSurveyException
+from app.infra.logger import logger, log_function_call
 
 
 class DeleteSurveyUseCase(UseCase):
@@ -20,6 +20,7 @@ class DeleteSurveyUseCase(UseCase):
     ):
         self.surveyWriteRepo = surveyWriteRepo
 
+    @log_function_call()
     async def execute(self, identifier: str):
         """
         Deletes a survey with a given ID from the repository.
