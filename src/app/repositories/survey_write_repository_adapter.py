@@ -14,6 +14,7 @@ from app.repositories.mappers import (
 from app.repositories.models import Survey, Question, QuestionOption
 from app.infra.logger import logger
 from app.domain.usecases.surveys.exceptions import SurveyNotFoundError
+from app.infra.logger import logger, log_function_call
 
 
 class SurveyWriteRepositoryAdapter(SurveyWriteRepositoryPort):
@@ -25,6 +26,7 @@ class SurveyWriteRepositoryAdapter(SurveyWriteRepositoryPort):
         self.db_client = db_client
         self.session = self.db_client.session
 
+    @log_function_call()
     async def add(
         self, entity: SurveyEntity, callback: Optional[Callback] = None
     ) -> SurveyEntity:
@@ -44,6 +46,7 @@ class SurveyWriteRepositoryAdapter(SurveyWriteRepositoryPort):
             logger.error(f"Failed to persist survey {entity}. {exc}")
             raise exc
 
+    @log_function_call()
     async def remove(self, identifier: str, callback: Optional[Callback] = None):
         """
         Deletes a survey with a given ID from the repository.
@@ -70,6 +73,7 @@ class SurveyWriteRepositoryAdapter(SurveyWriteRepositoryPort):
             logger.error(f"Failed to delete survey {identifier} with exception {exc}")
             raise exc
 
+    @log_function_call()
     async def update(
         self, request: UpdateSurveyRequest, callback: Optional[Callback] = None
     ) -> SurveyEntity:

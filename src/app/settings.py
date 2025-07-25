@@ -76,6 +76,14 @@ class DatabaseSettings(BaseSettings):
         )
 
 
+class LogSettings(BaseSettings):
+    log_level_threshold: str = "INFO"
+    log_format: str = "json"  # "json", "verbose"
+    db_logging_enabled: Optional[bool] = False
+    db_log_level: Optional[str] = "INFO"
+    log_pretty: bool = True
+
+
 class Settings(BaseSettings):
     """
     Application settings
@@ -94,8 +102,7 @@ class Settings(BaseSettings):
 
     database: DatabaseSettings = DatabaseSettings()
 
-    log_level_threshold: str = "INFO"
-    log_format: str = "json"  # "json", "verbose"
+    logger: LogSettings = LogSettings()
 
     rate_limiting_enabled: bool = True
 
@@ -111,9 +118,15 @@ def get_db_settings() -> DatabaseSettings:
 
 
 @lru_cache
+def get_log_settings() -> LogSettings:
+    return LogSettings()
+
+
+@lru_cache
 def get_settings() -> Settings:
     return Settings()
 
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 DatabaseSettingsDep = Annotated[DatabaseSettings, Depends(get_db_settings)]
+LogSettingsDep = Annotated[LogSettings, Depends(get_log_settings)]

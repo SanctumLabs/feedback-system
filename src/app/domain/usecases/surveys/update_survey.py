@@ -11,6 +11,7 @@ from app.infra.logger import logger
 from app.core.usecase import UseCase
 from app.domain.requests import UpdateSurveyRequest
 from app.domain.usecases.surveys.exceptions import UpdateSurveyException
+from app.infra.logger import logger, log_function_call
 
 
 class UpdateSurveyUseCase(UseCase):
@@ -22,6 +23,7 @@ class UpdateSurveyUseCase(UseCase):
     ):
         self.surveyWriteRepo = surveyWriteRepo
 
+    @log_function_call()
     async def execute(self, request: UpdateSurveyRequest) -> SurveyEntity:
         """
         Update a survey with a given ID from the repository.

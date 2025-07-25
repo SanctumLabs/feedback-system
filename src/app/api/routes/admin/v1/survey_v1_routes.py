@@ -14,6 +14,7 @@ from app.api.dtos.requests import (
     UpdateSurveyRequest as UpdateSurveyRequestPayload,
 )
 from app.infra.logger import logger
+from app.infra.logger import logger, log_function_call
 
 router = APIRouter()
 
@@ -27,6 +28,7 @@ router = APIRouter()
     },
     description="Creates a new survey",
 )
+@log_function_call()
 async def create_new_survey(
     payload: CreateSurveyRequest,
     survey_service: SurveyServicePort = Depends(survey_service_dep),
@@ -52,6 +54,7 @@ async def create_new_survey(
     },
     description="Fetch all surveys",
 )
+@log_function_call()
 async def get_all_surveys(
     survey_service: SurveyServicePort = Depends(survey_service_dep),
 ) -> ApiResponse[ListSurveyResponse]:
@@ -74,6 +77,7 @@ async def get_all_surveys(
     },
     description="Fetch survey by id",
 )
+@log_function_call()
 async def get_survey_by_id(
     uuid: Annotated[str, Path(title="The ID of the survey to get")],
     survey_service: SurveyServicePort = Depends(survey_service_dep),
@@ -97,6 +101,7 @@ async def get_survey_by_id(
     },
     description="Update survey",
 )
+@log_function_call()
 async def update_survey(
     uuid: Annotated[str, Path(title="The ID of the survey to update")],
     payload: UpdateSurveyRequestPayload,
@@ -122,6 +127,7 @@ async def update_survey(
     },
     description="Deletes a survey",
 )
+@log_function_call()
 async def delete_survey(
     uuid: Annotated[str, Path(title="The ID of the survey to update")],
     survey_service: SurveyServicePort = Depends(survey_service_dep),

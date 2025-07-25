@@ -10,6 +10,7 @@ from app.repositories import survey_write_repository_dep
 from app.infra.logger import logger
 from app.core.usecase import UseCase
 from app.domain.usecases.surveys.exceptions import CreateSurveyException
+from app.infra.logger import logger, log_function_call
 
 
 class CreateSurveyUseCase(UseCase):
@@ -21,6 +22,7 @@ class CreateSurveyUseCase(UseCase):
     ):
         self.surveyWriteRepo = surveyWriteRepo
 
+    @log_function_call()
     async def execute(self, survey: SurveyEntity) -> SurveyEntity:
         """
         Handles validation logic before creating a new survey

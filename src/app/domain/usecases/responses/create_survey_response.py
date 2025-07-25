@@ -7,9 +7,9 @@ from fastapi import Depends
 from app.domain.entities import ResponseEntity
 from app.domain.ports.outbound import ResponseWriteRepositoryPort
 from app.repositories import response_write_repository_dep
-from app.infra.logger import logger
 from app.core.usecase import UseCase
 from app.domain.usecases.responses.exceptions import CreateSurveyResponseException
+from app.infra.logger import logger, log_function_call
 
 
 class CreateSurveyResponseUseCase(UseCase):
@@ -21,6 +21,7 @@ class CreateSurveyResponseUseCase(UseCase):
     ):
         self.responseWriteRepo = responseWriteRepo
 
+    @log_function_call()
     async def execute(self, survey_response: ResponseEntity) -> ResponseEntity:
         """
         Handles validation logic before creating a new survey response

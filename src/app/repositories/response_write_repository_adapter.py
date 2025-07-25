@@ -10,6 +10,7 @@ from app.repositories.mappers import (
     map_response_entity_to_model,
     map_response_model_to_entity,
 )
+from app.infra.logger import logger, log_function_call
 
 
 class ResponseWriteRepositoryAdapter(ResponseWriteRepositoryPort):
@@ -21,6 +22,7 @@ class ResponseWriteRepositoryAdapter(ResponseWriteRepositoryPort):
         self.db_client = db_client
         self.session = db_client.session
 
+    # @log_function_call()
     async def add(
         self, entity: ResponseEntity, callback: Optional[Callback] = None
     ) -> ResponseEntity:
@@ -42,9 +44,11 @@ class ResponseWriteRepositoryAdapter(ResponseWriteRepositoryPort):
             )
             raise exc
 
+    @log_function_call()
     async def remove(self, entity, callback: Optional[Callback] = None):
         raise NotImplementedError
 
+    @log_function_call()
     async def update(self, entity, callback: Optional[Callback] = None):
         raise NotImplementedError
 
