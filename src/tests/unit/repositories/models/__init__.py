@@ -10,7 +10,11 @@ class BaseModelTestCases(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.engine = create_engine("sqlite:///:memory:")
         cls.session = sessionmaker(bind=cls.engine)
-
+        
+        # Override schema for all models when using SQLite
+        for table in Base.metadata.tables.values():
+            table.schema = None
+            
     @classmethod
     def tearDownClass(cls) -> None:
         with cls.session() as session:

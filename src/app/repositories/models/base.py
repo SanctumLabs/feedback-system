@@ -9,6 +9,7 @@ class Base(BaseModel):
 
     __abstract__ = True
     __table_args__ = {"schema": "feedback"}
+    use_timestamp_as_not_deleted = False
 
     identifier = Column(String, unique=True, nullable=False)
     updated_by = Column(String, name="updated_by", nullable=True, default="system")

@@ -2,6 +2,8 @@
 Contains public functions to handle mapping between Database models and Domain entities
 """
 
+from datetime import datetime, timezone
+
 from app.core.entities.unique_id import UniqueId
 from app.domain.entities import (
     ResponseEntity,
@@ -66,6 +68,7 @@ def map_response_entity_to_model(entity: ResponseEntity) -> Response:
         user_id=entity.user_id,
         score=entity.score.value,
         feedback=entity.comment.value if entity.comment else None,
+        updated_at=datetime.now(tz=timezone.utc),
     )
 
 
@@ -84,6 +87,7 @@ def map_question_option_model_to_entity(
         question_id=model.question_id,
         text=model.text,
         value=model.value,
+        updated_at=datetime.now(tz=timezone.utc),
     )
 
 
@@ -102,6 +106,7 @@ def map_question_option_entity_to_model(
         question_id=entity.question_id,
         text=entity.text,
         value=entity.value,
+        updated_at=datetime.now(tz=timezone.utc),
     )
 
 
@@ -158,6 +163,7 @@ def map_question_entity_to_model(entity: QuestionEntity) -> Question:
         options=[
             map_question_option_entity_to_model(option) for option in entity.options
         ],
+        updated_at=datetime.now(tz=timezone.utc),
     )
 
 
@@ -214,4 +220,5 @@ def map_survey_entity_to_model(entity: SurveyEntity) -> Survey:
         questions=[
             map_question_entity_to_model(question) for question in entity.questions
         ],
+        updated_at=datetime.now(tz=timezone.utc),
     )
