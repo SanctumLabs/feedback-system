@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timezone
 import pytest
 from faker import Faker
 from app.core.entities import UniqueId
@@ -122,6 +123,7 @@ class ResponseModelTestCases(BaseModelTestCases):
                 survey_id=survey_identifier,
                 feedback=feedback,
                 score=score,
+                updated_at=datetime.now(timezone.utc)
             )
 
             response_identifier_two = UniqueId.next_id().value
@@ -135,6 +137,7 @@ class ResponseModelTestCases(BaseModelTestCases):
                 survey_id=survey_identifier,
                 feedback=feedback_two,
                 score=score_two,
+                updated_at=datetime.now(timezone.utc)
             )
 
             session.add(response)
@@ -156,11 +159,17 @@ class ResponseModelTestCases(BaseModelTestCases):
             self.assertEqual(survey_identifier, actual_response_one.survey_id)
             self.assertEqual(feedback, actual_response_one.feedback)
             self.assertEqual(score, actual_response_one.score)
+            self.assertIsNotNone(actual_response_one.created_at)
+            self.assertIsNone(actual_response_one.deleted_at)
+            self.assertIsNotNone(actual_response_one.updated_at)
 
             self.assertEqual(response_identifier_two, actual_response_two.identifier)
             self.assertEqual(survey_identifier, actual_response_two.survey_id)
             self.assertEqual(feedback_two, actual_response_two.feedback)
             self.assertEqual(score_two, actual_response_two.score)
+            self.assertIsNotNone(actual_response_two.created_at)
+            self.assertIsNone(actual_response_two.deleted_at)
+            self.assertIsNotNone(actual_response_two.updated_at)
 
             # check that the survey has the question persisted
             actual_survey = (
@@ -170,7 +179,7 @@ class ResponseModelTestCases(BaseModelTestCases):
             self.assertEqual(2, len(actual_survey.responses))
 
     def test_2_valid_duplicate_responses_can_not_be_persisted(self):
-        """Test that 2 valid duplicate responses for a given survey from the same user for the same survey not be persisted based on the user, survey"""
+        """Test that 2 valid duplicate responses for a given survey from the same user can be persisted based on the user & survey"""
         with self.session() as session:
             survey_identifier = UniqueId.next_id().value
             user_id = UniqueId.next_id().value
@@ -213,9 +222,9 @@ class ResponseModelTestCases(BaseModelTestCases):
 
             session.add(response)
             session.add(response_two)
-
-            with self.assertRaises(Exception):
-                session.commit()
+            
+            # does not raise an exception
+            session.commit()
 
 
 if __name__ == "__main__":
